@@ -1,0 +1,107 @@
+name: test
+
+on:
+  # PR opened/reopened or manual dispatch only (2026-12-13): no `synchronize`,
+  # so pushes to dev while the weekly dev → main PR is open start no billed run
+  # (a push to main still runs nothing — main takes only merged PRs). After
+  # pushing a fix to dev on an open PR, re-run via Actions (`workflow_dispatch`
+  # on `dev`) or by closing and reopening the PR.
+  pull_request:
+    branches: [main]
+    types: [opened, reopened]
+  workflow_dispatch:
+
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+# Deny-all default token scope; each job declares exactly what it needs
+# (a new job added later can't silently inherit broad write access).
+permissions: {}
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      checks: write
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          fetch-depth: 0   # the scope step diffs against the base
+      # A proposals-only change skips pytest and the smoke run: design text no
+      # test reads ran the full suite on every proposal PR, billed (2026-10-24).
+      # The fast checks below still run. Rule: scripts/ci_scope.sh (the local
+      # gate uses the same one). Step-level, so the job still reports a pass.
+      - name: Scope (proposals-only?)
+        id: scope
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: echo "scope=$(bash scripts/ci_scope.sh "$BASE")" >> "$GITHUB_OUTPUT"
+      # The exact versions in uv.lock — the ones the local gate (.venv) tests —
+      # never "whatever PyPI has today": `pip install -e .` pulled openai 3.x
+      # while the desk ran the locked 2.x, and a test faking httpx (2.x's
+      # transport) went red only here (#866, 2026-10-18).
+      - uses: astral-sh/setup-uv@1c37ad07a6a961277cf70c0d37d6f313000f5884 # v10.3.0
+        with:
+          python-version: "3.12"
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - name: Install (from uv.lock)
+        run: |
+          uv sync --frozen --extra dev --extra tui --extra audio
+          echo "$GITHUB_WORKSPACE/.venv/bin" >> "$GITHUB_PATH"
+      - name: Ruff
+        run: ruff check xlii/ tests/
+      - name: Import contract (faces import kernel, never the reverse)
+        run: lint-imports
+      - name: Contract greps (Path.home / isatty / keyring ratchets)
+        run: python scripts/check_contracts.py
+      - name: Pytest
+        if: steps.scope.outputs.scope != 'proposals'
+        run: pytest -q --cov=xlii --cov-report=xml
+      - name: Upload coverage to Code Quality
+        if: steps.scope.outputs.scope != 'proposals'
+        uses: actions/upload-code-coverage@82c7aee3fb2ad768e00b00a0a8d749c5815085b6 # v1
+        with:
+          file: coverage.xml
+          language: Python
+          label: code-coverage/pytest
+          fail-on-error: false
+      - name: Docs truth check
+        run: python scripts/check_docs.py
+      - name: Plugin lint (stock pack)
+        run: xlii plugin --lint
+        env:
+          XLII_CONFIG_DIR: /tmp/xlii-ci-config
+
+  smoke:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          fetch-depth: 0
+      - name: Scope (proposals-only?)
+        id: scope
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: echo "scope=$(bash scripts/ci_scope.sh "$BASE")" >> "$GITHUB_OUTPUT"
+      - uses: astral-sh/setup-uv@1c37ad07a6a961277cf70c0d37d6f313000f5884 # v10.3.0
+        if: steps.scope.outputs.scope != 'proposals'
+        with:
+          python-version: "3.12"
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - name: Install (from uv.lock, no extras)
+        if: steps.scope.outputs.scope != 'proposals'
+        run: |
+          uv sync --frozen
+          echo "$GITHUB_WORKSPACE/.venv/bin" >> "$GITHUB_PATH"
+      - name: REPL smoke (offline, fake key)
+        if: steps.scope.outputs.scope != 'proposals'
+        run: bash scripts/smoke_repl.sh
+      - name: Daemon-gate smoke (offline, no [daemon] extra)
+        if: steps.scope.outputs.scope != 'proposals'
+        run: bash scripts/smoke_daemon.sh

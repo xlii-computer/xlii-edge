@@ -1,0 +1,14 @@
+name = "fetch-hf"
+description = "Porter's Hugging Face download after an owner-approved `/play hf-intake download repo=…` — that approve posts this as a durable job bound to its intake id; it downloads the pinned repo into the shelf's .incoming/<id>/ (resuming after a drop), checks every file against the Hub's sizes, then moves it onto <shelf>/<org>/<repo>/. A job posted by hand is refused by the step."
+
+[params.intake]
+required = true
+help = "the intake's id (<yyyymmdd>-<hhmmss>-<6 hex>), as the approve ledgered it"
+
+# One try can run for hours; a dropped network exits 75 with a retry line, and
+# the next try resumes the files hf already has. XLII_PYTHON and XLII_JOB_ID are
+# set by the durable runner; a run outside one stops by name.
+[[step]]
+id = "fetch"
+run = "\"${XLII_PYTHON:?runs only as the durable job an approved hf-intake download posted}\" -P -m xlii.instrument_scripts.hf_intake fetch --id {{intake}} --by job"
+retry = { on = ["transient"], every = "5m", for = "3d" }

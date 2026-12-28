@@ -1,0 +1,107 @@
+# /destroy-all
+
+`/destroy-all` is the **human-only deny ladder** for this install — dry-run by
+default, ugly on purpose. `/destroy` is the scoped twin (`/destroy throne`,
+`/destroy node <name>`). The CLI is `xlii destroy-all` (also dry-run default;
+`--keys-and-local` is the live wipe). It revokes keys and Collections **this body minted**
+(see `minted.json`) and erases local state this body holds. It is **not**
+forensics, not account-nuclear, and not reachable from tasks, loops, or agents.
+
+Wave 1 covers **level 0** (inventory) and **level 1** (keys + local wipe) for
+**this body only** — no child fan-out, no mail button, no partition shred.
+
+**Collections only:** this verb revokes xAI Collections and local state for this
+install. It does **not** drop a Pinecone shared index or walk Pinecone
+namespaces — run `xlii memory gc` separately or remote vectors survive the wipe.
+
+## Trust ladder (levels 0–2)
+
+```
+/destroy-all                              # level 0 — plan only, change nothing
+/admin unlock                             # elevate for capability-gated verbs
+/destroy-all keys-and-local               # level 1 — fresh admin + typed phrase
+/destroy-all --with-app                   # level 2 — level 1, then remove xlii itself
+/factory-reset                            # alias for level 1 on this body
+/destroy throne                           # level 1 — same body scope (Wave 1)
+/destroy node <name>                      # cut one child off this throne (on paper only)
+```
+
+Level 0 needs **no** admin secret and **no** typed phrase. Level 1 re-prompts
+**both** inside the handler — session elevation and forged flags are not proof.
+
+The typed phrase is **`DESTROY THIS INSTALL`** (exact). Never a bare `y`.
+
+**Level 2** runs level 1, then removes xlii itself — last, after every key and
+file is gone, so a failed uninstall never leaves secrets behind. A pipx install
+leaves through `pipx uninstall xlii`; an install in its own environment through
+that interpreter's `pip uninstall`. An **editable checkout** is your source
+tree and is never deleted; an install into the **system Python** is never
+touched — both are named in the plan as yours to remove.
+`xlii destroy-all --with-app --dry-run` shows the plan without a change.
+Level 3 (wipe a pocket stick's persistence partition) waits on the pocket image.
+
+## Children first, the throne last
+
+On the throne, `destroy all` cuts every **child on paper** off first — the
+nodes named on the house JID ledger (`xlii jid`) and in `fabric_nodes` — then
+destroys itself. For each child: its house XMPP accounts are deleted on your
+Prosody (the same admin remote that registered them; on a server you run by
+hand, the exact `prosodyctl deluser` line is left for you), its ledger rows and
+vault passwords are cleared, and the throne's fabric entry and connection to it
+are removed. `/destroy node <name>` does that for one child and **never**
+touches the throne's own keys or files. The child's own disk is not wiped from
+here — that waits on node enrollment, so a child can verify the order came
+from its throne. `--local-only` cuts no child (it needs the network) and names
+the ones it left.
+
+## Rails that never drop
+
+- **`human_only` dispatch** — tasks, capturing consoles, and background jobs are
+  refused before the handler runs.
+- **Fresh admin proof** — level ≥1 verifies the vault admin secret again at
+  invocation; `context['elevated']` is ignored.
+- **Typed phrase** — level ≥1 requires the exact string above.
+- **Manifest-bound remote revoke** — only ids recorded in `minted.json`, grouped
+  by minting team. Prefix-only server matches are **reported, not deleted**.
+  Never `_bootstrap_revoke`.
+- **Remote before local** — any cloud failure **halts** before the local tree
+  is wiped; the journal records what still needs revoking.
+- **Journal outside blast radius** — append-only log at
+  `~/.local/share/xlii/destroy-journal.jsonl` (override `XLII_DESTROY_JOURNAL`).
+  Vault, admin secret, and journal are removed **last**.
+- **Management key honesty** — a vault-held management key is removed from the
+  vault (journaled on its own) before the vault wipe; an exported
+  `$XAI_MANAGEMENT_API_KEY` is named so you remove it from your shell rc. Either
+  way the key cannot revoke itself server-side; success paths disclose it as an
+  **unrevoked residual** with manual steps.
+- **Vault wipe verified or disclosed** — keyring delete is re-read; if the master
+  entry survives, the command does not claim the vault is gone.
+
+## `--local-only`
+
+Skips all cloud operations and writes **surviving key/collection ids** into the
+durable journal. It never prints an unqualified "destroyed" — local-only is a
+partial teardown with honest leftovers.
+
+## Discovery
+
+Registered with `category="danger"` and omitted from `/help` daily, compose, and
+power tiers. It appears under **`/help all`** only — field kit, not casual palette.
+
+## Gotchas
+
+- **Not forensic.** Unlocked RAM, coercion, lab recovery, and flash wear exist
+  whether or not this verb runs.
+- **Must be alive (or resume from journal).** Mid-wipe crashes leave the
+  external journal as the resume manifest.
+- **Multi-team management keys** refuse level-1 remote revoke without an explicit
+  team scope flag (Wave 1 has none — stop and fix scope manually).
+- **Sibling bodies on a shared team** stay safe because deletes are by manifest id,
+  not name prefix.
+
+A **gated panic ingest** (allowlist + DKIM/SPF + phrase + round 2) may fire this
+same handler. It is not `xlii ask` and not a task step. Forged mail without the
+factors does nothing.
+
+See also: `/yolo` (opposite family — friction down, not deny), `/admin`, and
+`docs/HOWTO.md` §15 for the manual ladder this automates.

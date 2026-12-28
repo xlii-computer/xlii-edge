@@ -1,0 +1,46 @@
+/* E-ink — Grayscale only, square corners, no shadows — what a paper display can show. */
+
+html[data-skin="pack:eink"] {
+  color-scheme: light;
+  --bg: #f0f0ee;
+  --bg-raised: #fafafa;
+  --bg-input: #e6e6e3;
+  --fg: #111111;
+  --fg-strong: #000000;
+  --fg-dim: #5f5f5f;
+  --edge: #c9c9c5;
+  --edge-btn: #8f8f8b;
+  --mojo: #2b2b2b;
+  --code: #1f1f1f;
+  --warn: #4a4a4a;
+  --error: #000000;
+  --mono: "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+  --font-ui: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: var(--mono);
+}
+
+html[data-skin="pack:eink"] .panel-return,
+html[data-skin="pack:eink"] .pane-action,
+html[data-skin="pack:eink"] .ql-btn,
+html[data-skin="pack:eink"] #jump-latest,
+html[data-skin="pack:eink"] #confirmbar button,
+html[data-skin="pack:eink"] #send,
+html[data-skin="pack:eink"] #flip,
+html[data-skin="pack:eink"] #heartbeat #stop,
+html[data-skin="pack:eink"] .menu-title,
+html[data-skin="pack:eink"] .menu-drop,
+html[data-skin="pack:eink"] .turn-user,
+html[data-skin="pack:eink"] #input,
+html[data-skin="pack:eink"] .chip,
+html[data-skin="pack:eink"] .proposal { border-radius: 0; }
+html[data-skin="pack:eink"] * { box-shadow: none !important; text-shadow: none !important; }
+/* The stock stream marks are inked for a dark ground. */
+html[data-skin="pack:eink"] .stream-mark { opacity: 0.08; mix-blend-mode: multiply; }
+html[data-skin="pack:eink"] #flip:not([data-overlay]) { background-color: #16161c; border-color: #2a2a33; }
+html[data-skin="pack:eink"] #input { caret-color: #2b2b2b; }
+html[data-skin="pack:eink"] #input:focus { border-color: #8f8f8b; }
+html[data-skin="pack:eink"] ::selection { background: #2b2b2b; color: #f0f0ee; }
+html[data-skin="pack:eink"] ::-webkit-scrollbar { width: 12px; }
+html[data-skin="pack:eink"] ::-webkit-scrollbar-track { background: #f0f0ee; }
+html[data-skin="pack:eink"] ::-webkit-scrollbar-thumb { background: #c9c9c5; border: 1px solid #8f8f8b; }
+html[data-skin="pack:eink"] ::-webkit-scrollbar-thumb:hover { background: #8f8f8b; }

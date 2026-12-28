@@ -1,0 +1,9 @@
+name = "squad-card"
+description = "Howie's squad: each failing test's file, line, sentence, source line and assertion (params: nodes) — code, no model"
+
+[params.nodes]
+required = true
+help = "the failing test node ids, space-separated"
+
+[[step]]
+run = "xlii buglog card {{nodes}}"

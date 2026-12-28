@@ -1,0 +1,30 @@
+name = "ci-workflow-audit"
+description = "Trace CI and test configuration without executing the suite (param: question required)"
+
+[params.question]
+required = true
+help = "CI coverage, discovery, or false-pass question to audit"
+
+[[step]]
+id = "method"
+slash = "/skill ci-and-test-audit"
+
+[[step]]
+id = "baseline"
+run = "git rev-parse HEAD && git status --short --branch && python --version"
+
+[[step]]
+id = "inventory"
+run = "find . -maxdepth 3 -type f \\( -path './.github/workflows/*' -o -name '.gitlab-ci.yml' -o -name 'pyproject.toml' -o -name 'package.json' -o -name 'tox.ini' -o -name 'noxfile.py' -o -name 'pytest.ini' -o -name 'Makefile' \\) -print | sort | head -100"
+
+[[step]]
+id = "audit"
+ask = """Use the attached ci-and-test-audit procedure for this read-only, unexecuted audit.
+
+Question: {{question}}
+Revision, dirty-tree state, and interpreter:
+{{steps.baseline.output}}
+
+The bounded inventory above names candidate workflow and test configuration files. Read the relevant files and follow the real commands, discovery rules, artifact producers, and report gates with read-only tools. Do not run tests, edit files, or perform mutation testing. Start the report with `Baseline: unexecuted`; the environment command above establishes identity, not test execution. Distinguish confirmed static findings from hypotheses and unavailable runtime evidence.
+
+Return: Baseline and exact executed commands (none); Confirmed findings with citations; Supported costs and unproven hypotheses; Protection/coverage visible statically; Recommended smallest correction and validation limits."""

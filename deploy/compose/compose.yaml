@@ -1,0 +1,53 @@
+# xlii self-host kit — the fabric on one box: Prosody (XMPP), the xlii node
+# (the daemon your phone talks to), Caddy (HTTPS). Clone, fill .env, up:
+#
+#   cp deploy/compose/.env.example deploy/compose/.env   # XLII_DOMAIN + a brain key
+#   docker compose -f deploy/compose/compose.yaml up -d --build
+#
+# State lives on named volumes; `docker compose down` keeps it, `down -v`
+# evaporates the body (the container deny rung).
+name: xlii
+
+services:
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    env_file: .env
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+  prosody:
+    build: ./prosody
+    restart: unless-stopped
+    ports: ["5222:5222"]
+    env_file: .env
+    depends_on: [caddy]
+    volumes:
+      - prosody-data:/var/lib/prosody
+      - secrets:/secrets
+      - caddy-data:/caddy-data:ro
+    networks:
+      default:
+        # The node reaches its own domain inside the box, whatever public DNS says.
+        aliases: ["${XLII_DOMAIN:?set XLII_DOMAIN in .env}"]
+
+  xlii:
+    build:
+      context: ../..
+      dockerfile: deploy/compose/xlii/Dockerfile
+    restart: unless-stopped
+    env_file: .env
+    depends_on: [prosody]
+    volumes:
+      - xlii-data:/data
+      - secrets:/secrets:ro
+
+volumes:
+  caddy-data:
+  caddy-config:
+  prosody-data:
+  secrets:
+  xlii-data:

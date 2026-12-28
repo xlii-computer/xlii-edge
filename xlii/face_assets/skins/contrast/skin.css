@@ -1,0 +1,44 @@
+/* High contrast — Black ground, white text, saturated accents, a 2px focus ring on every control. */
+
+html[data-skin="pack:contrast"] {
+  color-scheme: dark;
+  --bg: #000000;
+  --bg-raised: #0b0b0b;
+  --bg-input: #121212;
+  --fg: #ffffff;
+  --fg-strong: #ffffff;
+  --fg-dim: #cfcfcf;
+  --edge: #8a8a8a;
+  --edge-btn: #ffffff;
+  --mojo: #ff6bff;
+  --code: #3cff3c;
+  --warn: #ffff00;
+  --error: #ff5c5c;
+  --mono: "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+  --font-ui: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: var(--mono);
+}
+
+html[data-skin="pack:contrast"] .panel-return,
+html[data-skin="pack:contrast"] .pane-action,
+html[data-skin="pack:contrast"] .ql-btn,
+html[data-skin="pack:contrast"] #jump-latest,
+html[data-skin="pack:contrast"] #confirmbar button,
+html[data-skin="pack:contrast"] #send,
+html[data-skin="pack:contrast"] #flip,
+html[data-skin="pack:contrast"] #heartbeat #stop,
+html[data-skin="pack:contrast"] .menu-title,
+html[data-skin="pack:contrast"] .menu-drop,
+html[data-skin="pack:contrast"] .turn-user,
+html[data-skin="pack:contrast"] #input,
+html[data-skin="pack:contrast"] .chip,
+html[data-skin="pack:contrast"] .proposal { border-radius: 0; }
+html[data-skin="pack:contrast"] :focus-visible { outline: 2px solid #ffff00; outline-offset: 2px; }
+html[data-skin="pack:contrast"] .turn-user { border-color: #ffffff; }
+html[data-skin="pack:contrast"] #input { caret-color: #ff6bff; }
+html[data-skin="pack:contrast"] #input:focus { border-color: #ffffff; }
+html[data-skin="pack:contrast"] ::selection { background: #ff6bff; color: #000000; }
+html[data-skin="pack:contrast"] ::-webkit-scrollbar { width: 12px; }
+html[data-skin="pack:contrast"] ::-webkit-scrollbar-track { background: #000000; }
+html[data-skin="pack:contrast"] ::-webkit-scrollbar-thumb { background: #8a8a8a; border: 1px solid #ffffff; }
+html[data-skin="pack:contrast"] ::-webkit-scrollbar-thumb:hover { background: #ffffff; }

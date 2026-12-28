@@ -1,0 +1,81 @@
+/* Pop — cream paper with the mojo mark's four colors: coral, amber, teal,
+   pink. Light scheme. A four-color hairline under the menu bar and over the
+   status bar; pills everywhere; the mojo mark as the talk stamp, the claw as the lab stamp. */
+
+html[data-skin="pack:pop"] {
+  color-scheme: light;
+  --bg: #fff8f0;
+  --bg-raised: #ffffff;
+  --bg-input: #fff1e4;
+  --fg: #2a2230;
+  --fg-strong: #14101a;
+  --fg-dim: #7d6e78;
+  --edge: #f0d8c8;
+  --edge-btn: #f2a98c;
+  --mojo: #ff2e88;
+  --code: #00979c;
+  --warn: #d98c12;
+  --error: #e0443f;
+  --mono: "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+  --font-ui: "Nunito", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --font-mono: var(--mono);
+  --chrome-menubar-img: url("/skins/pop/menubar.svg");
+  --chrome-menubar-size: 100% 100%;
+  --chrome-menubar-repeat: no-repeat;
+  --chrome-status-img: url("/skins/pop/status.svg");
+  --chrome-status-size: 100% 100%;
+  --chrome-status-repeat: no-repeat;
+}
+
+html[data-skin="pack:pop"] #menubar { border-bottom: 0; padding-bottom: 7px; }
+html[data-skin="pack:pop"] #statusbar { border-top: 0; padding-top: 6px; }
+/* Talk = the mojo wordmark, lab = the XLII claw (the two postures' marks). */
+html[data-skin="pack:pop"] .stream-mark {
+  background-image: url("/skins/pop/mark-talk.png");
+  opacity: 0.14;
+  mix-blend-mode: multiply;
+  width: min(360px, 62%);
+}
+html[data-skin="pack:pop"] .stream-mark[data-posture="code"] {
+  background-image: url("/skins/pop/mark-lab.png");
+  opacity: 0.16;
+  width: min(320px, 58%);
+}
+html[data-skin="pack:pop"] .turn-user {
+  background: #ffe9d6;
+  border-color: #ffc9ad;
+  border-radius: 16px 16px 4px 16px;
+}
+html[data-skin="pack:pop"] .answer[data-mode="chat"] .chip,
+html[data-skin="pack:pop"] .answer[data-mode="mojo"] .chip { color: #ff2e88; }
+html[data-skin="pack:pop"] .panel-return,
+html[data-skin="pack:pop"] .pane-action,
+html[data-skin="pack:pop"] .ql-btn,
+html[data-skin="pack:pop"] #jump-latest,
+html[data-skin="pack:pop"] #confirmbar button {
+  border-radius: 999px;
+  border-color: #f2a98c;
+  background-color: #ffffff;
+  color: #2a2230;
+}
+html[data-skin="pack:pop"] .pane-action:hover,
+html[data-skin="pack:pop"] .panel-return:hover,
+html[data-skin="pack:pop"] .ql-btn:hover { border-color: #ff7a5a; color: #ff2e88; }
+html[data-skin="pack:pop"] .proposal { border-left-color: #f5a623; }
+html[data-skin="pack:pop"] .proposal-approve { border-color: #00a6a6; color: #00797c; }
+html[data-skin="pack:pop"] .proposal-approve:hover { background-color: #00a6a6; color: #fff; border-color: #00a6a6; }
+html[data-skin="pack:pop"] #confirm-approve { border-color: #00a6a6; color: #00797c; }
+html[data-skin="pack:pop"] #send {
+  background: linear-gradient(135deg, #ff7a5a, #ff2e88);
+  border-color: transparent;
+  color: #ffffff;
+  border-radius: 999px;
+}
+html[data-skin="pack:pop"] #send:hover { filter: brightness(1.06); border-color: transparent; }
+html[data-skin="pack:pop"] #flip { border-radius: 999px; border-color: #f2a98c; background-color: #ffffff; }
+html[data-skin="pack:pop"] #input { border-radius: 20px; border-color: #f0d8c8; }
+html[data-skin="pack:pop"] #input:focus { border-color: #ff7a5a; }
+html[data-skin="pack:pop"] .pane-row.selected { color: #ff2e88; }
+html[data-skin="pack:pop"] ::selection { background: #ffd1e6; }
+html[data-skin="pack:pop"] ::-webkit-scrollbar-thumb { background: #f0d8c8; border-radius: 8px; }
+html[data-skin="pack:pop"] ::-webkit-scrollbar-thumb:hover { background: #f2a98c; }

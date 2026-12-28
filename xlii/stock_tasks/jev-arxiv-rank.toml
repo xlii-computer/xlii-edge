@@ -1,0 +1,21 @@
+name = "jev-arxiv-rank"
+description = "Search arXiv, then let Jev rank the hits by relevance to your real question — no per-paper writer cost (params: query required, question required)"
+
+[params.query]
+required = true
+help = "arXiv search query (e.g. 'tool use language models')"
+
+[params.question]
+required = true
+help = "the concrete thing you're trying to answer or build"
+
+[[step]]
+slash = "/plugin call arxiv.search query={{query}}"
+
+[[step]]
+slash = "/plugin call jev.score state='{{prev}}' questions='{\"useful\":{\"type\":\"noul\",\"instructions\":\"For EACH paper (title + abstract) in the state, how useful is it for someone trying to: {{question}} ? One noul per paper.\",\"criteria\":{\"high\":\"directly addresses the question\",\"low\":\"tangential or off-topic\"}}}'"
+
+[[step]]
+ask = """Above is Jev's per-paper usefulness verdict (0-1 noul) for the goal: {{question}}. This is the firehose-qualifier pattern — arXiv returned N hits, Jev scored all of them for the price of one cheap call, no frontier model read a single abstract.
+
+List the papers Jev scored ≥ 0.6, highest first (title + score), as the read-first shortlist. One closing line: how many were dropped below the bar. Report Jev's numbers, don't invent your own ranking."""

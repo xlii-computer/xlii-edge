@@ -1,0 +1,43 @@
+/* Blueprint — Drafting blue with a faint grid behind the transcript, white linework, one monospace face. */
+
+html[data-skin="pack:blueprint"] {
+  color-scheme: dark;
+  --bg: #0d2b4e;
+  --bg-raised: #11345c;
+  --bg-input: #0f3055;
+  --fg: #e6f0ff;
+  --fg-strong: #ffffff;
+  --fg-dim: #8fb0d6;
+  --edge: #2b5687;
+  --edge-btn: #4f7fb5;
+  --mojo: #ffd34d;
+  --code: #9fe0ff;
+  --warn: #ffd34d;
+  --error: #ff8a7a;
+  --mono: "IBM Plex Mono", "JetBrains Mono", "DejaVu Sans Mono", "Liberation Mono", Menlo, monospace;
+  --font-ui: "IBM Plex Mono", "JetBrains Mono", "DejaVu Sans Mono", "Liberation Mono", Menlo, monospace;
+  --font-mono: var(--mono);
+  --texture-transcript: url("/skins/blueprint/grid.svg");
+}
+
+html[data-skin="pack:blueprint"] .panel-return,
+html[data-skin="pack:blueprint"] .pane-action,
+html[data-skin="pack:blueprint"] .ql-btn,
+html[data-skin="pack:blueprint"] #jump-latest,
+html[data-skin="pack:blueprint"] #confirmbar button,
+html[data-skin="pack:blueprint"] #send,
+html[data-skin="pack:blueprint"] #flip,
+html[data-skin="pack:blueprint"] #heartbeat #stop,
+html[data-skin="pack:blueprint"] .menu-title,
+html[data-skin="pack:blueprint"] .menu-drop,
+html[data-skin="pack:blueprint"] .turn-user,
+html[data-skin="pack:blueprint"] #input,
+html[data-skin="pack:blueprint"] .chip,
+html[data-skin="pack:blueprint"] .proposal { border-radius: 0; }
+html[data-skin="pack:blueprint"] #input { caret-color: #ffd34d; }
+html[data-skin="pack:blueprint"] #input:focus { border-color: #4f7fb5; }
+html[data-skin="pack:blueprint"] ::selection { background: #ffd34d; color: #0d2b4e; }
+html[data-skin="pack:blueprint"] ::-webkit-scrollbar { width: 12px; }
+html[data-skin="pack:blueprint"] ::-webkit-scrollbar-track { background: #0d2b4e; }
+html[data-skin="pack:blueprint"] ::-webkit-scrollbar-thumb { background: #2b5687; border: 1px solid #4f7fb5; }
+html[data-skin="pack:blueprint"] ::-webkit-scrollbar-thumb:hover { background: #4f7fb5; }

@@ -1,0 +1,17 @@
+name = "jev-hn-triage"
+description = "Qualify the Hacker News front page against your interest with Jev — score every story, keep what matters (params: interest required, source default front_page)"
+
+[params.interest]
+required = true
+help = "what you actually care about (e.g. 'CNC machining and manufacturing', 'local-first software')"
+
+[[step]]
+slash = "/plugin call hackernews.front_page"
+
+[[step]]
+slash = "/plugin call jev.score state='{{prev}}' questions='{\"relevance\":{\"type\":\"noul\",\"instructions\":\"For EACH story in the state, how relevant is it to: {{interest}} ? Return one noul per story title.\",\"criteria\":{\"high\":\"directly about {{interest}}\",\"low\":\"unrelated\"}}}'"
+
+[[step]]
+ask = """The verdict above is Jev's calibrated relevance (a 0-1 noul per story) for the interest: {{interest}}. No writer scored these — Jev did, at pennies-and-ms.
+
+Present the stories Jev scored ≥ 0.5, highest first, as a short keep-list (title + score). Then in one line, name what got dropped and why the cut is trustworthy (clean high/low separation is Jev's signature). Do not re-rank by your own judgment — report Jev's verdict."""

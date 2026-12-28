@@ -1,0 +1,282 @@
+name = "film"
+description = "A film cut to the owner's audio, scored with gemini-music (generate-clip or generate-track), or with no music at all (proposals/grok-film.md G3): the cutlist card cuts the track — or, with length= and no track, splits that many seconds into even scenes of about 10 s — you approve the cut list, scribe writes one scene per cut, Iris draws the reference pictures you did not give (canon= a folder of yours: the cast, the places), you approve the scenes, then each scene is rendered by grok-imagine, or by Google Veo with engine=gemini-video (every render is your yes, with its price, every reroll too), you keep or reroll each take, and the takes are stitched over the original audio (with no track, each take keeps its own sound); the job's last line names the film, its length, the rerolls and the spend. Run it with real values, e.g. /tasks --durable film name=my-film track=~/Music/song.mp3 brief=\"a fox walks into a bar at dusk\" — or, with no music, /tasks --durable film name=my-film length=30 brief=\"a fox walks into a bar at dusk\". Give track= or length=, one of them (or script= / footage=). captions=script (a film made with script=) or subtitles=<your .srt> puts captions on after the stitch, each shown word for word for your yes, into a new film-captioned.mp4."
+
+# Of these, exactly one is given: the film is cut to its track, split from a
+# length, read from a narration script, or made of the owner's clips (productions P4).
+one_of = [["track", "length", "script", "footage"]]
+
+# A new name, checked when the job is posted: letters, digits, . _ -, and no
+# folder by that name yet in the house's film folder or Iris's — every card
+# refuses to write over a file, so a used name would fail at step 1.
+[params.name]
+required = true
+kind = "new-name"
+under = [".xlii/agents/house/film", ".xlii/agents/iris/film"]
+help = "the film's name: its production folder is .xlii/agents/iris/film/<name>/ on this desk (letters, digits, . _ -); a name a film already has is refused"
+
+[params.track]
+kind = "file"
+help = "your audio file on this box, a full path, ~/Music/song.mp3, or a track dj scored with gemini-music (a relative path is read from the desk) — the film is cut to it and laid over it; it is only read, a copy goes into the folder. Leave it out and give length= for a film with no music"
+
+[params.brief]
+required = true
+help = "what the film is — the story, the look, who is in it; scribe writes the scenes from it"
+
+[params.crossfade]
+default = "0"
+help = "seconds of crossfade at each cut, 0 (hard cuts) to 2"
+
+[params.model]
+default = ""
+help = "the render model, the engine's default when left out — on grok-video: grok-imagine-video-1.5 (the default; 15 s, 14 refs) or grok-imagine-video (10 s, 7 refs); on gemini-video: veo-3.0-fast-generate-001 (the default), veo-3.0-generate-001, veo-3.1-fast-generate-preview, veo-3.1-generate-preview or veo-2.0-generate-001 (Veo renders at most 8 s a scene)"
+
+[params.max_rerolls]
+default = "3"
+help = "how many times one scene's take may be rendered again (1 to 20)"
+
+[params.mode]
+default = "auto"
+enum = ["auto", "music", "speech"]
+help = "how the cut list hears the track: auto, music (bar lines) or speech (pauses); with length= it stays auto (there is no track to hear)"
+
+[params.meter]
+default = "4"
+help = "beats to the bar for music (4 for 4/4, 3 for a waltz)"
+
+# Last, so a positional run line binds as it did before it (name, track, brief).
+[params.length]
+kind = "number"
+help = "seconds, the whole film's length when it has no track (6 to 1800): split into even scenes of about 10 s, each take keeping its own sound. Give it instead of track=, never with it"
+
+# The renderer (google-ecosphere G1): the video card every scene is rendered
+# on. Both cards take the same actions and pin the same production folder; the
+# cut list follows the engine (grok-imagine 6–15 s scenes, Veo 4–8 s). Last, so
+# a positional run line binds as before.
+[params.engine]
+default = "grok-video"
+enum = ["grok-video", "gemini-video"]
+help = "the renderer: grok-video (grok-imagine, your xAI key) or gemini-video (Google Veo, your Gemini key: xlii auth set gig GEMINI_API_KEY); the cut list follows it — Veo scenes are 4 to 8 s"
+
+# The owner's own reference pictures (productions P1): copied into Iris's refs/
+# by their file names; scribe names them, Iris draws only what is missing. Last,
+# so a positional run line binds as before.
+[params.canon]
+kind = "folder"
+help = "a folder of your own material: pictures of the cast and the places (png, jpeg or webp; each file's name becomes its ref: sample_cast.png → refs/sample_cast.png — Iris draws only the pictures it does not hold) and clips you shot (.mp4, .mov, .m4v → footage/<name>, a scene of their own). Leave it out and Iris draws every picture"
+
+# productions P4: the other two timelines. Last, so a positional run line binds as before.
+[params.script]
+kind = "file"
+help = "a narration script (.txt or .md) for a narrated piece with no audio yet: read at a narrator's pace, cut at sentence ends. Give it instead of track= or length="
+
+[params.footage]
+kind = "folder"
+help = "a folder of your clips (.mp4, .mov, .m4v) for a film made of them: one scene per clip, in name order, each as long as the clip. Give it instead of track=, length= or script="
+
+# productions P5: text on picture, off unless asked. Last, so a positional run line binds as before.
+[params.captions]
+default = ""
+enum = ["", "script"]
+help = "script: captions from the narration script (a film made with script=), each sentence shown while it is said; you see every caption word for word and say yes before any goes on. Left out: no captions"
+
+[params.subtitles]
+kind = "file"
+help = "your own subtitle file (.srt or .vtt) to put on the film as captions — shown word for word for your yes first. Give it instead of captions=script"
+
+# The cut list: the cutlist card, played by the house into the house's own film
+# folder (a seat's cut list stays in its own area; dj's is not the house's). Free.
+# One of track and length is given (one_of, checked when the job is posted): the
+# card cuts the track, or splits the length into even scenes; the other is empty
+# and the card leaves it out.
+[[step]]
+id = "cuts"
+slash = "/play cutlist cuts audio={{track}} length={{length}} script={{script}} footage={{footage}} output=.xlii/agents/house/film/{{name}}/cuts.json mode={{mode}} meter={{meter}} engine={{engine}} model={{model}}"
+
+# The track copied beside the cut list in the house's film folder, and Iris's
+# production folder made. Its answer is the pin — the sha256 of the cut list and
+# the track — every later step checks: a seat can write the desk's .xlii, so a
+# file is trusted for its hash, never for where it is. With no track the pin says
+# track:none, and a track that turns up later is refused, never used.
+[[step]]
+id = "gather"
+slash = "/play film gather name={{name}} track={{track}} cuts=.xlii/agents/house/film/{{name}}/cuts.json"
+
+# The owner's canon into Iris's refs/ — its answer names them for scribe.
+[[step]]
+id = "canon"
+slash = "/play film canon name={{name}} canon={{canon}} footage={{footage}}"
+
+[[step]]
+id = "cutlist"
+slash = "/play film cuts name={{name}} pin={{steps.gather.output}} engine={{engine}} model={{model}}"
+
+# You approve the cut list. No ends the job (the cut list is code's: a new one
+# needs other settings — post again with mode= or meter=).
+[[step]]
+id = "cuts-ok"
+owner = { ask = "The cut list for {{name}}: {{steps.cuts.output}} — make the film on these cuts?", show = "{{steps.cutlist.output}}" }
+
+# scribe writes the scenes. Its answer is a stranger's words to the job: the
+# film card reads it as data only (scenes, below), and Iris gets it fenced.
+[[step]]
+id = "write"
+seat = "scribe"
+ask = """Write the scenes of a film, one scene per segment of its cut list below.
+
+The film: {{brief}}
+
+The cut list (each segment's start and end in seconds, and the render that covers it):
+{{steps.cutlist.output}}
+
+Answer with JSON only — no words before or after it:
+{"scenes": [{"index": 1, "start": 0.0, "end": 7.645, "duration": 8, "prompt": "…", "refs": ["refs/sample_cast.png", "refs/bar.png"]}]}
+
+Each scene has a kind; left out, it is "generated":
+- "generated": rendered from its prompt (paid) — everything below about duration, prompt and refs is for these;
+- "footage": one of the owner's clips plays for the stretch — "source": "footage/<name>" from the owner's own material below; duration 0, no prompt;
+- "still": a picture is held for the stretch — "source": "refs/<name>" or "footage/<name>.png"; duration 0, no prompt;
+- "title": text on black (a title, a chapter, a step's name) — "text": "…", up to 200 characters; duration 0, no prompt.
+A segment labelled footage/<name> is that clip: make it a footage scene with that source.
+
+- one scene per segment, in order, index from 1; start, end and duration exactly as the cut list gives them (duration is the render's whole seconds);
+- prompt: what the camera sees for that stretch — who, where, what moves, the camera, the light — up to 4000 characters;
+- refs: the reference pictures the scene needs (the cast, the places), named refs/<name>.png; the same name for the same person or place in every scene; Iris draws the ones that are not there yet.
+- the owner's own pictures, already in the folder — when a scene shows one of these people or places, name that exact ref: {{steps.canon.output}} No more than the cut list's refs line allows (none when it says none). The last frame of the scene before is added for you."""
+
+# The scenes checked against the pinned cut list, into scenes.json in the
+# house's film folder; its answer is that file's sha256. The reply reaches the
+# card on stdin, through its data param: parsed as JSON, never asked about.
+[[step]]
+id = "scenes"
+slash = "/play film scenes name={{name}} pin={{steps.gather.output}} engine={{engine}} model={{model}} reply={{steps.write.output}}"
+
+# Which pictures the scenes name that the folder does not hold (the owner's
+# canon is there already): the only ones Iris draws.
+[[step]]
+id = "missing"
+slash = "/play film missing name={{name}} scenes={{steps.scenes.output}}"
+
+# Iris draws the missing reference pictures in her folder, at the paths named.
+[[step]]
+id = "refs"
+seat = "iris"
+ask = """Make the reference pictures for the film {{name}} in its production folder, .xlii/agents/iris/film/{{name}}/ on this desk — only these, at exactly these paths ({{steps.missing.output}}; when it says draw: none, make nothing and answer: none). The other pictures the scenes name are the owner's own; never draw over one. One picture per person or place, the same look in every one (mugshots or magick: a paid picture is not in a job step's hands, no owner is there to say yes). The scenes:
+
+{{steps.write.output}}
+
+Answer with the files you made, one path per line."""
+
+# Before anything is rendered: the cut list, the track and the scenes are still
+# the ones checked, Iris's folder is sane, film.mp4 is not there yet; it shows
+# the scenes and which pictures are there.
+[[step]]
+id = "check"
+slash = "/play film check name={{name}} pin={{steps.gather.output}} scenes={{steps.scenes.output}}"
+
+# The takes nothing renders (productions P4): the owner's clips, stills and
+# titles, made here for free, before any render is asked — you watch them with
+# the scenes.
+[[step]]
+id = "local"
+slash = "/play film local name={{name}} scenes={{steps.scenes.output}}"
+
+# You approve the scenes and the pictures. No sends it back to scribe (twice at most).
+[[step]]
+id = "scenes-ok"
+owner = { ask = "The scenes and the reference pictures for {{name}} — render them? (no: scribe writes the scenes again)", show = """{{steps.check.output}}
+
+Iris:
+{{steps.refs.output}}
+
+{{steps.local.output}}""" }
+
+[[edge]]
+from = "scenes-ok"
+when = { branch = "no" }
+to = "write"
+max = 2
+
+# Each RENDERED scene in order (scenes.json's renders: the generated scenes only,
+# productions P4 — a clip, a still or a title is made by the local step, free):
+# render it on the engine (your yes, with its price —
+# every scene, every reroll), wait for it, keep it or render it again, and pull
+# its last frame to lead the next scene in (image=: grok-imagine takes it as one
+# more reference, Veo as the first frame), so the cuts flow. The frame is the
+# one the film shows last: at= the scene's length, where the stitch cuts a take
+# that runs longer than its scene. The card is the
+# engine param, one of its enum — fixed when the job is posted.
+[[step]]
+id = "shoot"
+each = { over = ".xlii/agents/house/film/{{name}}/scenes.json", field = "renders", as = "scene", sha = "{{steps.scenes.output}}", collect = "start" }
+
+  [[step.steps]]
+  id = "start"
+  slash = "/play {{engine}} start folder=.xlii/agents/iris/film/{{name}} prompt={{scene.prompt}} duration={{scene.duration}} refs={{scene.refs}} image={{each.prev.frame.output}} model={{model}}"
+
+  [[step.steps]]
+  id = "render"
+  wait = { poll = "/play {{engine}} status folder=.xlii/agents/iris/film/{{name}} request={{steps.start.output}}", until = ["done", "failed"], every = "1m", for = "2h" }
+
+  [[step.steps]]
+  id = "take"
+  owner = { ask = "Scene {{scene.scene}} of {{name}} (render {{scene.index}} of {{scene.count}}): keep this take? (no: render it again)", show = """{{steps.render.output}}
+.xlii/agents/iris/film/{{name}}/renders/{{steps.start.output}}.mp4
+
+{{scene.prompt}}""" }
+
+  [[step.steps]]
+  id = "frame"
+  slash = "/play {{engine}} last-frame folder=.xlii/agents/iris/film/{{name}} clip=.xlii/agents/iris/film/{{name}}/renders/{{steps.start.output}}.mp4 output=.xlii/agents/iris/film/{{name}}/refs/scene-{{scene.index}}-{{steps.start.output}}.png at={{scene.length}}"
+
+  [[step.edges]]
+  from = "take"
+  when = { branch = "no" }
+  to = "start"
+  max = "{{max_rerolls}}"
+
+# The kept takes in order (takes.json), and the pinned cut list, track and takes
+# copied into the production folder's stitch/ — the stitch reads only there. Its
+# answer is the staged track, or clips when the film has no track.
+[[step]]
+id = "stage"
+slash = "/play film stage name={{name}} pin={{steps.gather.output}} takes={{steps.shoot.output}} scenes={{steps.scenes.output}}"
+
+# The stitch: the takes end to end over the original audio, a new film.mp4 — or,
+# with no track (audio=clips), each take with its own sound. Free. grok-video's
+# stitch for every engine: it reads any MP4 in the folder and needs no key.
+[[step]]
+id = "stitch"
+slash = "/play grok-video stitch folder=.xlii/agents/iris/film/{{name}} scenes=stitch/takes.json audio={{steps.stage.output}} cuts=stitch/cuts.json output=.xlii/agents/iris/film/{{name}}/film.mp4 crossfade={{crossfade}}"
+
+# Text on picture (productions P5), only when the film asked for it: the
+# captions shown word for word (none: straight to the receipt), your yes, then
+# exactly that text laid on the film as a text track in a new
+# film-captioned.mp4 — the picture copied, never re-encoded. Free.
+[[step]]
+id = "captions"
+wait = { poll = "/play film captions name={{name}} pin={{steps.gather.output}} captions={{captions}} subtitles={{subtitles}} script={{script}}", until = ["none", "ready"], every = "1m", for = "5m" }
+
+[[edge]]
+from = "captions"
+when = { branch = "none" }
+to = "receipt"
+
+[[step]]
+id = "captions-ok"
+owner = { ask = "Put these captions on {{name}}, word for word as shown? (no: the film is delivered without them)", show = "{{steps.captions.output}}" }
+
+[[edge]]
+from = "captions-ok"
+when = { branch = "no" }
+to = "receipt"
+
+[[step]]
+id = "caption"
+slash = "/play film caption name={{name}} pin={{steps.gather.output}} approved={{steps.captions.output}}"
+
+# The receipt (productions P3): the job's last line names the film's path and
+# length, the scenes, the rerolls and the spend; the face lays it on the tape
+# with the film's own card. No film: the step fails by name, the job with it.
+[[step]]
+id = "receipt"
+slash = "/play film receipt name={{name}} pin={{steps.gather.output}}"

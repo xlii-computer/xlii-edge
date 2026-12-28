@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# git pre-push hook — every tool on this clone (Claude Code, Cursor, Kimi, a
+# human) pushes only a tree the PR gate has passed on. Never runs the suite
+# itself: a stale marker is a two-line refusal naming the command to run.
+#
+# And nothing pushes to main (CLAUDE.md "Git"). Since 2026-11-01 GitHub
+# enforces it: the xlii-lab ruleset on main requires a PR and green
+# lint-and-test, with no bypass for anyone, version stamps included. This hook
+# refuses early, on the desk, with the reason, instead of a server rejection
+# after the push has started.
+#
+# Enable once per clone:   git config core.hooksPath .githooks
+ROOT="$(git rev-parse --show-toplevel)"
+ZERO="0000000000000000000000000000000000000000"
+
+while read -r _local_ref local_sha remote_ref _remote_sha; do
+    [ "$remote_ref" = "refs/heads/main" ] || continue
+    [ "$local_sha" = "$ZERO" ] && { echo "pre-push: refused — never delete main" >&2; exit 1; }
+    echo "pre-push: refused — main takes PRs only (GitHub ruleset, no bypass): push a branch and open a PR; a version stamp too" >&2
+    exit 1
+done
+
+if bash "$ROOT/scripts/pr_gate.sh" --check; then
+    exit 0
+fi
+echo "pre-push: refused — run scripts/pr_gate.sh (the same checks CI runs); it stamps the marker on green." >&2
+exit 1

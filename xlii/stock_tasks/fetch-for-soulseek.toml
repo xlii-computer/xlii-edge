@@ -1,0 +1,32 @@
+name = "fetch-for-soulseek"
+description = "Porter's hand-off after an owner-approved `/play sockseek get … for=<seat>` (proposals/porter.md W3) — that get posts this as a durable job; it waits until the get's status says done, then copies the file into the seat's downloads/ if it passes the hand-off check, then tells the seat, counts only. A job posted by hand is refused at the hand-off: use `/play sockseek handoff id=… to=…`"
+
+[params.inbox]
+required = true
+help = "the get's inbox id (<yyyymmdd>-<hhmmss>-<6 hex>), as the get ledgered it"
+
+[params.seat]
+required = true
+help = "the roster seat the file goes to (dj)"
+
+# The download runs detached (the get's supervisor); this step only reads its
+# status: running → the retry signal (exit 75), done → on, failed → the job
+# fails by name. XLII_PYTHON and XLII_JOB_ID are set by the durable runner.
+[[step]]
+id = "wait-done"
+run = "\"${XLII_PYTHON:?runs only as the durable job an approved get posted}\" -P -m xlii.instrument_scripts.sockseek status --id {{inbox}} --wait"
+retry = { on = ["transient"], every = "1m", for = "2d" }
+
+[[step]]
+id = "handoff"
+once = true
+run = "\"${XLII_PYTHON:?runs only as the durable job an approved get posted}\" -P -m xlii.instrument_scripts.sockseek handoff --id {{inbox}} --to {{seat}} --by job"
+
+# Counts only, never a file's name; one try that may fail; its reply not kept
+# (porter W1, L3 — the same as fetch-for).
+[[step]]
+id = "tell"
+seat = "{{seat}}"
+ask = "Your file is in downloads/ — porter {{prev}}."
+continue_on_error = true
+keep_output = false

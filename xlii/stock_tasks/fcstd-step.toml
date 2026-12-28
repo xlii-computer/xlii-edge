@@ -1,0 +1,29 @@
+name = "fcstd-step"
+description = "Export every .FCStd in a folder to a new STEP file (proposals/freecad.md F2). files names the documents, one level, and does not start FreeCAD; then each document is /play freecad export format=step, and that line is your yes. A document that fails leaves the STEP files already written where they are. Run it with /tasks --durable fcstd-step folder=<documents> dest=<an existing folder>."
+
+[params.folder]
+required = true
+kind = "folder"
+help = "the folder of .FCStd documents, one level — each a regular file, not a link"
+
+[params.dest]
+required = true
+kind = "folder"
+help = "an existing folder; each document is written there as <name>.step, a new file"
+
+# The list. Observe: the house plays it, FreeCAD stays unstarted, and the
+# answer is a JSON list of {file, dest, name}.
+[[step]]
+id = "files"
+slash = "/play freecad files folder={{folder}} into={{dest}}"
+
+# One STEP per document, in the list's order. export is a plan action, so
+# each file waits on the owner. No continue_on_error: a failure stops the
+# job and the STEP files already written stay.
+[[step]]
+id = "export"
+each = { over = "{{steps.files.output}}", as = "part" }
+
+  [[step.steps]]
+  id = "write"
+  slash = "/play freecad export file={{part.file}} format=step dest={{part.dest}}"

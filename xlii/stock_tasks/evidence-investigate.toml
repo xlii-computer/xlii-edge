@@ -1,0 +1,36 @@
+name = "evidence-investigate"
+description = "Close a multi-part question with an evidence ledger (params: question required, scope)"
+
+[params.question]
+required = true
+help = "question or checklist to investigate"
+
+[params.scope]
+default = "."
+kind = "folder"
+help = "folder to investigate"
+
+[[step]]
+id = "method"
+slash = "/skill evidence-led-investigation"
+
+[[step]]
+id = "baseline"
+run = "git rev-parse HEAD && git status --short --branch"
+
+[[step]]
+id = "inventory"
+run = "find {{scope}} -maxdepth 2 -type f -print | sort | head -80"
+
+[[step]]
+id = "investigate"
+ask = """Use the attached evidence-led-investigation procedure for this read-only investigation.
+
+Question or checklist: {{question}}
+Scope: {{scope}}
+Revision and dirty-tree baseline:
+{{steps.baseline.output}}
+
+The inventory above is only a bounded starting overview. Inspect relevant sources with read-only tools when needed. Do not edit files, run tests, or execute other checks. Static evidence cannot establish runtime behavior; leave any missing runtime evidence explicitly unresolved. Reuse supplied evidence, keep follow-up searches bounded, and close every original question as answered, partially answered, or unresolved.
+
+Return: Scope and baseline; Findings with observations, citations, and separate inferences; Question ledger; Limits and remaining unknowns."""

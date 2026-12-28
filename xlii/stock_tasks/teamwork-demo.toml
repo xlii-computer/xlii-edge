@@ -1,0 +1,36 @@
+name = "teamwork-demo"
+description = "The four teamwork-tree pieces in one durable task (durable-jobs J5): scribe drafts a one-line note for a production, you say yes or no (no sends it back to scribe, twice at most), then the job waits until the slopcannon run in its folder ends. Run it with /tasks --durable teamwork-demo topic=… folder=…; answer with /jobs approve|deny or the face's yes / no"
+
+[params.topic]
+required = true
+help = "what the one-line note is about"
+
+[params.folder]
+required = true
+help = "a production folder where a slopcannon run was started (/play slopcannon run …)"
+
+# A seat step: scribe answers on its own brain, hire and desk, in its own process.
+# Its reply is kept as it is and marked untrusted (scribe reads documents).
+[[step]]
+id = "draft"
+seat = "scribe"
+ask = "Write a one-line note about {{topic}}. Answer with the line only."
+
+# An owner step: the job waits on you, showing the draft verbatim; yes or no.
+[[step]]
+id = "check"
+owner = { ask = "Is this note right?", show = "{{steps.draft.output}}" }
+
+# A park-and-poll step: a look at the run every two minutes, for six hours at
+# most, until its state word (code's, never a stranger's) is one of these.
+[[step]]
+id = "render"
+wait = { poll = "/play slopcannon last folder={{folder}}", until = ["finished", "stopped", "failed", "ended"], every = "2m", for = "6h" }
+
+# A bounded loop: your no sends the note back to scribe, twice at most; a third
+# no fails the job by name. Your yes goes on to the next step.
+[[edge]]
+from = "check"
+when = { branch = "no" }
+to = "draft"
+max = 2

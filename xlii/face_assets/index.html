@@ -1,0 +1,375 @@
+<!doctype html>
+<!-- The xlii face — Mojo-first chat surface over the protocol-v2 wire.
+     No-build vanilla ES modules; everything self-contained (no CDNs).
+     Served three ways: Tauri webview (handshake), bare browser against
+     `xlii serve --face` (?token=), or the public body's /face route. -->
+<html lang="en" data-pane-side="right">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#101014">
+  <link rel="manifest" href="manifest.webmanifest">
+  <title>xlii</title>
+  <!-- Dress before CSS: grants are keys, not uniforms. Tauri is desk.
+       ?view= wins; else stored override; else pointer/viewport hints. -->
+  <script>
+  (function () {
+    try {
+      if (window.__TAURI__) return;
+      var q = new URLSearchParams(location.search).get("view");
+      if (q === "desk") return;
+      if (q === "phone") {
+        document.documentElement.setAttribute("data-view", "phone");
+        return;
+      }
+      try {
+        var stored = sessionStorage.getItem("xlii.face.view");
+        if (stored === "desk") return;
+        if (stored === "phone") {
+          document.documentElement.setAttribute("data-view", "phone");
+          return;
+        }
+      } catch (e2) { /* private mode */ }
+      var coarse = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+      var narrow = Math.min(screen.width || 0, window.innerWidth || 0) < 700;
+      if (coarse || narrow) document.documentElement.setAttribute("data-view", "phone");
+    } catch (e) { /* first paint stays desk */ }
+  })();
+  </script>
+  <!-- cache-bust: force Tauri/webview to reload face chrome after host-frame cut -->
+  <link rel="stylesheet" href="css/face.css?v=flipret1">
+  <!-- Lab-side flip stamp: fetched here, not on the first flip (no pop-in). -->
+  <link rel="preload" as="image" href="img/stamp-steel-mirror.png?v=mark2">
+  <link rel="preload" as="image" href="img/stamp-steel-mirror@2x.png?v=mark2">
+</head>
+<body data-ready="0">
+  <!-- The launch curtain: the splash until the owner's look is applied. -->
+  <div id="curtain" aria-hidden="true"><img id="curtain-img" src="" alt="" draggable="false" hidden><p class="curtain-note">loading…</p></div>
+  <main id="shell">
+    <nav id="menubar" aria-label="menu"></nav>
+    <div id="body-row">
+      <!-- panel-hub H2: the hub is the one door to browse — a sidebar on the
+           desk (F2), an edge drawer on the phone (swipe from the left edge).
+           Item 12: a full-height rail, menu to footer; the main column (tape,
+           panels, input, footer) sits beside it. -->
+      <aside id="hub" hidden aria-label="home hub">
+        <div class="hub-head">
+          <span class="hub-title">Home Hub</span>
+          <button type="button" class="hub-menu" title="menu" aria-label="menu">≡</button>
+          <button type="button" class="hub-close" title="fold to the strip" aria-label="close hub">✕</button>
+        </div>
+        <nav id="hub-rows" aria-label="panels"></nav>
+        <div id="hub-resize" title="drag to resize the hub" aria-hidden="true"></div>
+      </aside>
+      <div id="hub-scrim" hidden aria-hidden="true"></div>
+      <!-- The closed hub folds to this strip (2026-09-30): expand, the tape,
+           one icon per hub section. Strip off in Config → the expand button alone. -->
+      <nav id="hub-strip" hidden aria-label="hub strip"></nav>
+      <div id="main-col">
+    <div id="hud-park"></div>
+    <div id="hud" hidden>
+      <span id="hud-surface" class="hud-chip" hidden title="folder kind"></span>
+      <span id="hud-model" class="hud-chip"></span>
+      <span id="hud-project" class="hud-chip"></span>
+      <span id="hud-cwd" class="hud-chip" hidden title="live desk"></span>
+      <span id="hud-persona" class="hud-chip"></span>
+      <span id="hud-journal" class="hud-chip" hidden title="project journal">jrnl</span>
+      <button type="button" id="hud-trust" class="hud-chip" data-trust="safe" title="bash gate">safe</button>
+      <button type="button" id="hud-tier" class="hud-chip" hidden title="chat tier"></button>
+      <button type="button" id="hud-browser" class="hud-chip" hidden title="agent browser">browse</button>
+    </div>
+    <!-- Two visual slots. Each is stream or a pane. Input stays below. -->
+    <div id="workspace" class="solo">
+      <section id="slot-a" class="slot" data-slot="a" data-view="stream">
+        <header class="slot-chrome">
+          <div class="slot-here" aria-live="polite">
+            <span class="slot-here-kind">stream</span>
+            <span class="slot-here-loc"></span>
+          </div>
+          <select class="slot-pick" aria-label="change slot a"></select>
+          <button type="button" class="slot-pin" title="pin pane" hidden aria-pressed="false">⌁</button>
+          <button type="button" class="slot-swap" title="swap sides" hidden>⇄</button>
+          <button type="button" class="slot-close" title="close" hidden>✕</button>
+        </header>
+        <div class="slot-body" id="slot-a-body">
+          <div id="stream-mark" class="stream-mark" data-posture="chat" aria-hidden="true"><span id="stream-cast" class="stream-cast" hidden></span></div>
+          <div id="transcript" aria-live="polite"></div>
+          <button type="button" id="jump-latest" hidden title="jump to latest">↓ latest</button>
+        </div>
+      </section>
+      <div id="pane-resize" title="drag to resize" role="separator" aria-orientation="vertical" hidden></div>
+      <section id="slot-b" class="slot" data-slot="b" hidden>
+        <header class="slot-chrome">
+          <div class="slot-here" aria-live="polite">
+            <span class="slot-here-kind"></span>
+            <span class="slot-here-loc"></span>
+          </div>
+          <select class="slot-pick" aria-label="change slot b"></select>
+          <button type="button" class="slot-pin" title="pin pane" aria-pressed="false">⌁</button>
+          <button type="button" class="slot-swap" title="swap sides" hidden>⇄</button>
+          <button type="button" class="slot-close" title="close">✕</button>
+        </header>
+        <div class="slot-body" id="slot-b-body">
+          <aside id="panedeck" hidden aria-label="panel">
+            <div id="panepanel" hidden>
+              <div id="pane-title"></div>
+              <div id="pane-rows"></div>
+              <div id="pane-actions"></div>
+            </div>
+            <div id="panetabs" hidden aria-hidden="true"></div>
+          </aside>
+        </div>
+      </section>
+    </div>
+    <div id="stream-park" hidden>
+      <div id="transcript-peek" hidden aria-live="off"></div>
+    </div>
+    <div id="pane-host-a" class="panepanel" hidden>
+      <div class="pane-title"></div>
+      <div class="pane-rows"></div>
+      <div class="pane-actions"></div>
+    </div>
+    <div id="about-card" hidden>
+      <div class="about-card" role="dialog" aria-label="About">
+        <button type="button" class="about-close" title="close">✕</button>
+        <div class="about-product">xlii</div>
+        <div class="about-tagline">a personal AI substrate</div>
+        <hr class="about-hr">
+        <div class="about-version"></div>
+        <div class="about-born"></div>
+        <div class="about-signs"></div>
+        <div class="about-facts"></div>
+        <hr class="about-hr">
+        <div class="about-line"></div>
+        <div class="about-credit"></div>
+      </div>
+    </div>
+    <div id="confirmbar" hidden role="alertdialog" aria-labelledby="confirm-prompt">
+      <div id="confirm-prompt"></div>
+      <div id="confirm-actions">
+        <span id="confirm-keys" class="confirm-keys">y approve · n deny</span>
+        <button id="confirm-approve" type="button">approve</button>
+        <button id="confirm-deny" type="button">deny</button>
+      </div>
+    </div>
+    <div id="promptbar" hidden role="dialog" aria-labelledby="prompt-label">
+      <div id="prompt-label"></div>
+      <input id="prompt-input" type="password" autocomplete="off" spellcheck="false">
+      <div id="prompt-actions">
+        <button id="prompt-submit" type="button">ok</button>
+        <button id="prompt-cancel" type="button">cancel</button>
+      </div>
+    </div>
+    <div id="heartbeat" hidden aria-live="polite">
+      <span id="hb-spin"></span>
+      <span id="hb-label">working</span>
+      <span id="hb-stuck" hidden></span>
+      <button id="stop" type="button" hidden title="cancel the running turn">stop</button>
+    </div>
+    <!-- Live job count only. Completions notify in the stream, not here. -->
+    <div id="quickstrip" hidden aria-label="session flags"></div>
+    <!-- What the next turn carries (2026-09-30): a chip per attached file. -->
+    <div id="attachtray" hidden aria-live="polite" aria-label="attached files"></div>
+    <div id="focuschip" hidden aria-live="polite"></div>
+    <div id="completions" hidden role="listbox" aria-label="slash commands"></div>
+    <div id="msgqueue" hidden aria-label="queued messages"></div>
+    <div id="thumbbar" hidden aria-label="phone glass">
+      <button type="button" id="thumb-mark" title="mark last turn">mark</button>
+      <button type="button" id="thumb-panes" title="marks and git">panes</button>
+      <button type="button" id="thumb-lock" title="lock sitting">lock</button>
+      <button type="button" id="thumb-view" title="desktop view">desk</button>
+    </div>
+    <div id="inputbar">
+      <button id="flip" type="button" title="talk or lab" aria-label="talk or lab">
+        <span id="flip-name" class="flip-name" hidden></span>
+        <span class="flip-pair">
+          <img id="flip-mark" class="flip-mark" src="img/stamp-steel.png?v=mark2" alt=""
+               srcset="img/stamp-steel.png?v=mark2 1x, img/stamp-steel@2x.png?v=mark2 2x"
+               width="32" height="32" draggable="false">
+        </span>
+      </button>
+      <textarea id="input" rows="1" autofocus
+                placeholder="connecting…"></textarea>
+      <div id="input-actions">
+        <button id="glyph-btn" type="button" title="emoji and symbols" aria-label="emoji and symbols"
+                aria-haspopup="dialog" aria-expanded="false">😀</button>
+        <button id="voice" type="button" hidden title="speak" aria-label="speak">mic</button>
+        <button id="send" title="send">&gt;</button>
+      </div>
+    </div>
+      </div>
+      <!-- Hired seats on the edge opposite the hub (2026-10-03): one letter
+           each, expand opens the roster. Config off removes the rail. -->
+      <nav id="agent-strip" hidden aria-label="agents"></nav>
+    </div>
+    <!-- The F-keys and the footer run the full width under the hub row
+         (owner, 2026-09-30): beside the hub their buttons and words squeezed. -->
+    <div id="fkeybar" hidden aria-label="function keys"></div>
+    <div id="statusbar">
+      <span id="mode-chip"></span>
+      <!-- /xlii-debug (2026-10-25): on for this sitting; a click turns it off -->
+      <button id="debug-chip" type="button" hidden title="debug mode is on for this sitting — click to turn it off">DEBUG</button>
+      <button id="back-house" type="button" hidden title="back to the house talk · /chat">← mojo</button>
+      <span id="hint"></span>
+      <span id="exit-hint"></span>
+      <span id="flip-hint" title="Ctrl+M flips talk and lab, from anywhere">Ctrl+M · talk ⇄ lab</span>
+      <span id="hud-usage" hidden>
+        <span id="hud-meter" hidden title="context window — this sitting, all streams"></span>
+        <span id="hud-session" hidden title="billed this sitting — all streams"></span>
+      </span>
+      <!-- The coding router's lanes (coding-router R3): each lane's mark,
+           the one working lit; hidden while the router is off. -->
+      <span id="router-lanes" hidden aria-label="coding router lanes"></span>
+      <!-- The transport bar (2026-10-25): what plays — the radio, dj's
+           player — with next / pause / stop as code, never a turn. -->
+      <span id="transport" hidden aria-label="what is playing"></span>
+      <!-- The admin badge (2026-10-28): desk admin's lock, always there;
+           unlocked it shows the idle clock. A click fills the input. -->
+      <button id="admin-badge" type="button" data-admin="locked" title="admin is locked · click: /admin unlock">admin</button>
+      <span id="conn" data-state="connecting">connecting</span>
+      <!-- The report mark (proposals/buglog.md B1): dim, there the whole
+           sitting, opened only by a click — never on an error. -->
+      <button id="report" type="button" title="report: file this moment in the buglog (a draft, kept on this box)">report</button>
+    </div>
+    <div id="report-sheet" hidden role="group" aria-label="report">
+      <div class="report-head">
+        <span>report · one draft in the buglog, kept on this box</span>
+        <button id="report-close" type="button">close</button>
+      </div>
+      <input id="report-line" type="text" autocomplete="off" spellcheck="false"
+             placeholder="what happened, one line">
+      <div class="report-layers">
+        <label><input type="checkbox" checked disabled> always · the look as text, your last actions, this line</label>
+        <label><input id="report-wrong" type="checkbox"> the answer was wrong · add the last turn receipt</label>
+        <label><input id="report-window" type="checkbox"> window · a picture of the xlii window only; may include windows on top of it <span id="report-window-why" class="report-why"></span></label>
+        <label><input id="report-box" type="checkbox"> box · one sample: free memory, swap, the hungriest process</label>
+        <label><input id="report-keys" type="checkbox"> keys · the last <span id="report-keys-seconds">30</span>s typed into the input <span id="report-keys-why" class="report-why"></span></label>
+      </div>
+      <div class="report-actions">
+        <button id="report-send" type="button">send</button>
+      </div>
+    </div>
+  </main>
+  <input type="file" id="filepick" hidden multiple>
+  <div id="glass" hidden data-mode="">
+    <div class="glass-card">
+      <div id="glass-title">locked</div>
+      <p id="glass-copy">unlock on this desk</p>
+      <input id="glass-code" type="password" hidden autocomplete="off"
+             placeholder="code">
+      <div class="glass-actions">
+        <button id="glass-lock" type="button">lock</button>
+        <button id="glass-unlock" type="button">unlock</button>
+      </div>
+    </div>
+  </div>
+  <div id="bgpage" hidden>
+    <div class="bgpage-card" role="dialog" aria-modal="true" aria-labelledby="bgpage-title">
+      <div class="bgpage-head">
+        <span id="bgpage-title">Tape background</span>
+        <button id="bgpage-close" type="button">close</button>
+      </div>
+      <div class="bgpage-row">
+        <span>for</span>
+        <select id="bgpage-target" aria-label="whose images"><option value="">this tape</option></select>
+        <span id="bgpage-target-hint" class="bgpage-seat-only">a seat's icon is the face to its reply; talk and lab follow it on the tape</span>
+      </div>
+      <p id="bgpage-copy" class="bgpage-tape-only">Drop an image on talk or lab, or click a square to choose one. One image
+        stands for both. It is saved under your config folder and the tape repaints at once.</p>
+      <div class="bgpage-zones">
+        <div class="bgpage-zone bgpage-seat-only" data-posture="icon" tabindex="0" role="button">
+          <div class="bgpage-thumb"></div>
+          <div class="bgpage-label">icon</div>
+          <div class="bgpage-file"></div>
+          <button class="bgpage-clear" type="button" hidden>clear</button>
+        </div>
+        <div class="bgpage-zone" data-posture="talk" tabindex="0" role="button">
+          <div class="bgpage-thumb"></div>
+          <div class="bgpage-label">talk</div>
+          <div class="bgpage-file"></div>
+          <button class="bgpage-clear" type="button" hidden>clear</button>
+        </div>
+        <div class="bgpage-zone" data-posture="lab" tabindex="0" role="button">
+          <div class="bgpage-thumb"></div>
+          <div class="bgpage-label">lab</div>
+          <div class="bgpage-file"></div>
+          <button class="bgpage-clear" type="button" hidden>clear</button>
+        </div>
+      </div>
+      <div class="bgpage-row bgpage-tape-only">
+        <span>fit</span>
+        <label><input type="radio" name="bgpage-fit" value="cover"> cover</label>
+        <label><input type="radio" name="bgpage-fit" value="tile"> tile</label>
+        <label><input type="radio" name="bgpage-fit" value="stamp"> stamp</label>
+      </div>
+      <div class="bgpage-row bgpage-tape-only">
+        <span>opacity</span>
+        <input id="bgpage-opacity" type="range" min="2" max="100" step="1">
+        <span id="bgpage-opacity-val"></span>
+        <label><input id="bgpage-texture" type="checkbox"> keep the skin's texture</label>
+      </div>
+      <div class="bgpage-actions">
+        <button id="bgpage-mine" type="button" class="bgpage-tape-only">use my images</button>
+        <button id="bgpage-skin" type="button" class="bgpage-tape-only">use the skin's own</button>
+        <button id="bgpage-off" type="button" class="bgpage-tape-only">off</button>
+        <span id="bgpage-status"></span>
+      </div>
+      <div id="bgpage-dir"></div>
+      <input id="bgpage-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+    </div>
+  </div>
+  <div id="preview" hidden>
+    <div class="preview-card" role="dialog" aria-modal="true" aria-labelledby="preview-title" tabindex="-1">
+      <div class="preview-head">
+        <span id="preview-title">preview</span>
+        <span id="preview-pos"></span>
+        <button id="preview-close" type="button">close</button>
+      </div>
+      <div class="preview-stage">
+        <button id="preview-prev" type="button" aria-label="previous">‹</button>
+        <img id="preview-img" alt="">
+        <button id="preview-next" type="button" aria-label="next">›</button>
+      </div>
+      <div id="preview-strip" class="preview-strip"></div>
+      <div id="preview-caption"></div>
+      <div class="preview-actions">
+        <button id="preview-focus" type="button" title="Pin this for the next turn (edit / talk about this one)">Focus</button>
+        <button id="preview-canvas" type="button" title="Put this one on the pad">On canvas</button>
+        <button id="preview-save" type="button" title="Copy out of .xlii/artifacts into a folder you pick">Save into project…</button>
+        <span id="preview-folder"></span>
+      </div>
+    </div>
+  </div>
+  <aside id="stream" hidden aria-label="the stream" tabindex="-1">
+    <div class="stream-head">
+      <span class="stream-title">stream</span>
+      <span id="stream-count" class="stream-count">0</span>
+      <button id="stream-pause" type="button" aria-pressed="false">pause</button>
+      <button id="stream-clear" type="button" title="clear the view (the logs keep everything)">clear</button>
+      <button id="stream-close" type="button">close</button>
+    </div>
+    <div id="stream-body" class="stream-body" role="log" aria-live="off"></div>
+  </aside>
+  <div id="glyphs" hidden role="dialog" aria-label="emoji and symbols">
+    <div class="glyphs-head">
+      <div id="glyphs-tabs" class="glyphs-tabs"></div>
+      <input id="glyphs-filter" type="search" placeholder="search" autocomplete="off" spellcheck="false">
+    </div>
+    <div id="glyphs-grid" class="glyphs-grid"></div>
+  </div>
+  <div id="qr" hidden>
+    <div class="qr-sheet" role="dialog" aria-modal="true" aria-labelledby="qr-heading" tabindex="-1">
+      <div class="qr-head">
+        <span id="qr-heading">QR codes</span>
+        <button id="qr-new" type="button" title="Open a fresh pairing window">New code</button>
+        <button id="qr-close" type="button">close</button>
+      </div>
+      <div id="qr-list" class="qr-list"></div>
+    </div>
+  </div>
+  <script type="module" src="js/app.js?v=marks1"></script>
+</body>
+</html>

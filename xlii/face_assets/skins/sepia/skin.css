@@ -1,0 +1,31 @@
+/* Sepia — Toned paper and brown ink for long reading; nothing brighter than the page. */
+
+html[data-skin="pack:sepia"] {
+  color-scheme: light;
+  --bg: #f3e9d2;
+  --bg-raised: #f8f0dc;
+  --bg-input: #ece0c4;
+  --fg: #3b2f22;
+  --fg-strong: #22190f;
+  --fg-dim: #7a6a52;
+  --edge: #dccba6;
+  --edge-btn: #b49e72;
+  --mojo: #8c3b5a;
+  --code: #4d6a2a;
+  --warn: #8a5a10;
+  --error: #a03a2a;
+  --mono: "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+  --font-ui: "Charter", "Iowan Old Style", "Source Serif 4", Georgia, serif;
+  --font-mono: var(--mono);
+}
+
+/* The stock stream marks are inked for a dark ground. */
+html[data-skin="pack:sepia"] .stream-mark { opacity: 0.08; mix-blend-mode: multiply; }
+html[data-skin="pack:sepia"] #flip:not([data-overlay]) { background-color: #16161c; border-color: #2a2a33; }
+html[data-skin="pack:sepia"] #input { caret-color: #8c3b5a; }
+html[data-skin="pack:sepia"] #input:focus { border-color: #b49e72; }
+html[data-skin="pack:sepia"] ::selection { background: #8c3b5a; color: #f3e9d2; }
+html[data-skin="pack:sepia"] ::-webkit-scrollbar { width: 12px; }
+html[data-skin="pack:sepia"] ::-webkit-scrollbar-track { background: #f3e9d2; }
+html[data-skin="pack:sepia"] ::-webkit-scrollbar-thumb { background: #dccba6; border: 1px solid #b49e72; }
+html[data-skin="pack:sepia"] ::-webkit-scrollbar-thumb:hover { background: #b49e72; }
