@@ -1,0 +1,119 @@
+title = "xlii-lab gitleaks config"
+
+# Keep gitleaks' full built-in ruleset, then layer our allowlist on top.
+# WITHOUT this block, supplying a config REPLACES the default rules entirely —
+# the scan would then have no rules and detect nothing.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Global allow list"
+paths = [
+  '''\.venv/''',
+  '''dist/''',
+  '''build/''',
+  '''tests/fixtures/''',
+  # Synthetic xai-SECRET-* fixtures for the `xlii keys migrate` round-trip test
+  # (e.g. "xai-SECRET-primary-0123456789abcdef") — not real credentials.
+  '''tests/test_keys_vault_migrate\.py''',
+  # Fake credential-shaped strings used to verify the shell-suggest redaction
+  # logic (e.g. ghp_* PATs, tok_* tokens) — intentionally realistic but not real.
+  '''tests/test_input_completions\.py''',
+  # Fake credential-shaped strings (gitlab/stripe/npm/slack/JWT/AWS shapes)
+  # that pin the buglog export redactor's table tests — intentionally
+  # realistic, none real (proposals/buglog.md decision 4).
+  '''tests/test_buglog\.py''',
+  # buglog B4: a fake Doctor finding ("vault key file missing", "xlii vault
+  # repair") pins that pair never applies a fix — gitleaks' generic-api-key
+  # rule reads the words as a key. No secret anywhere.
+  '''tests/test_buglog_squad\.py''',
+  # brains-honest: a fake xAI key ("xai-test") and a fake Bearer header pin the
+  # /model --prices fetch (xAI's own /v1/language-models). None real.
+  '''tests/test_brains_honest\.py''',
+  # Fake credential-shaped args (curl -u admin:…, apikey=…, X-Api-Key, access_token=)
+  # that pin the turn record's redactor — the ## tools section must never hold a
+  # secret (fix/seat-action-honesty); intentionally realistic, none real.
+  '''tests/test_turn_tools_record\.py''',
+  # Fake credential-shaped commands (--api-key=…, --password=…, --token, a short
+  # sk-ant-… placeholder) that pin the J3 ask display: what the owner is shown
+  # is what runs, and only a pure literal secret is ever redacted. None real.
+  '''tests/test_job_asks\.py''',
+  '''tests/test_job_runs_owner\.py''',
+  # J5a: fake sk-ant-…/ghp_… shapes pin the faithful-display refusal of redacted
+  # options and URL userinfo in an ask (review L5). None real.
+  '''tests/test_job_runs_teamwork\.py''',
+  # porter W2: a fake Prowlarr API key shape (32 hex, "0123…cdef") and the
+  # proxy links built from it (…/download?apikey=…) pin the key's header-only
+  # path and its scrub. None real.
+  '''tests/test_porter_search\.py''',
+  # porter W3: a fake Soulseek login (user + a password with a quote, =, # and
+  # non-ASCII) pins the run config's quoting and the scrub. None real.
+  '''tests/test_porter_soulseek\.py''',
+  # porter W4: a fake remote login ("porter-Fake-Pass-7731") for the throwaway
+  # pyftpdlib server and the fake paramiko pins the vault-only path and the scrub. None real.
+  '''tests/test_porter_remote\.py''',
+  # gemini-sandbox (G-sandbox): a fake Gemini key ("gemini-FAKE-sandbox-key-…",
+  # shaped like no real Google key) pins the header-only path and the scrub. None real.
+  '''tests/test_gemini_sandbox_card\.py''',
+  # G2 youtube: a fake Data API key ("youtube-FAKE-data-key-…") and fake
+  # Anthropic / Alpha Vantage key shapes pin the const-key expansion (a card's
+  # const is filled, a typed value never is). None real.
+  '''tests/test_google_g2_youtube\.py''',
+  # google-ecosphere G3 (Workspace compartments): a fake Desktop OAuth client
+  # ("cid-fake.apps.googleusercontent.com" / "client-secret-fake") and fake
+  # refresh/access tokens ("refresh-gmail", "acc-for-…") pin the per-card vault
+  # slots and the Bearer header. None real.
+  '''tests/test_google_workspace\.py''',
+  # gemini-video / gemini-image (google-ecosphere G1): fake Gemini keys
+  # ("gemini-FAKE-veo-key-…", "gemini-FAKE-image-key-…", shaped like no real
+  # Google key) pin the header-only path and the scrub. None real.
+  '''tests/test_gemini_video_card\.py''',
+  '''tests/test_gemini_image_card\.py''',
+  # gemini-music and the A3 tasks (antigravity A3): fake Gemini keys
+  # ("gemini-FAKE-music-key-…", "gemini-FAKE-study-key-…", shaped like no real
+  # Google key) pin the header-only path and the scrub. None real.
+  '''tests/test_gemini_music_card\.py''',
+  '''tests/test_study_and_brief_tasks\.py''',
+  # gemini-study (antigravity-google-parity A4): a fake Gemini key
+  # ("gemini-FAKE-study-key-…") pins the header-only path and the scrub. None real.
+  '''tests/test_gemini_study_card\.py''',
+  # agy sdk driver (antigravity-google-parity §1.5.3): fake Gemini keys
+  # ("AIzaVaultKey-…", "AIzaEnvKey-…") pin the vault-first read and the scrub. None real.
+  '''tests/test_agy_sdk\.py''',
+  # muse-image / Muse directing (productions P6): a fake Meta key
+  # ("mtaFAKEkey…") pins the Bearer-only path and the scrub. None real.
+  '''tests/test_muse_image_card\.py''',
+  # provider model lists: a fake key shape (SECRET) the list requests send and
+  # every error scrubs. None real.
+  '''tests/test_provider_models\.py''',
+  # node-install N0: fake xai/sk-ant/vault/ghp shapes pin the gate that no env
+  # var the throne holds reaches commands sent to the remote box. None real.
+  '''tests/test_node_install\.py''',
+  # management-key paste check: a synthetic sequential-hex UUID (ID_NOT_KEY) and
+  # fake xai-token-* fixtures pin validation, length/last-four readback, and
+  # vault-only isolation. None real.
+  '''tests/test_mgmt_key_vault\.py''',
+  # bedrock-ecosphere B0-B3: fake Bedrock bearer tokens (tok-12345678*,
+  # test-bedrock-key-123456, titan-test-key-123456, bedrock-secret-*,
+  # bedrock-seat-key-12345) pin the native Converse client, Titan V2 embedder,
+  # and Nova Canvas stock card loopback/scrub/DARK tests. None real.
+  '''tests/test_bedrock_native\.py''',
+  '''tests/test_bedrock_image_card\.py''',
+  # archivebox card: a fake token (tok-0123456789abcdef) pins loopback card
+  # actions, check_token, and non-disclosure tests. None real.
+  '''tests/test_archivebox_card\.py''',
+  # TOTP tests pin the PUBLIC RFC 6238 test vector (base32 of the RFC's
+  # "12345678901234567890" seed) to prove interop — a published constant, not
+  # a credential.
+  '''tests/test_totp\.py''',
+  '''tests/test_daemon_elevation\.py''',
+  '''tests/test_daemon_elevation_dispatch\.py''',
+]
+
+# Belt-and-suspenders: ignore the obviously-fake test key prefix anywhere it
+# appears, so sibling fixtures don't re-trip the scan.
+regexes = [
+  '''xai-SECRET-[a-z]+-[0-9a-f]+''',
+  # RFC 6238 Appendix B public test-vector secret (base32 of "12345678901234567890").
+  '''GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ''',
+]

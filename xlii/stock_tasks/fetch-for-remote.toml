@@ -1,0 +1,27 @@
+name = "fetch-for-remote"
+description = "Porter's hand-off after an owner-approved `/play transfer pull … for=<seat>` (proposals/porter.md W4) — that pull posts this as a durable job once the file is in porter's inbox; it copies the file into the seat's downloads/ if it passes the hand-off check, then tells the seat, counts only. A job posted by hand is refused at the hand-off: use `/play transfer handoff id=… to=…`"
+
+[params.inbox]
+required = true
+help = "the pull's inbox id (<yyyymmdd>-<hhmmss>-<6 hex>), as the pull ledgered it"
+
+[params.seat]
+required = true
+help = "the roster seat the file goes to (dj)"
+
+# The pull is finished before this job is posted (it runs in the owner's /play
+# call), so there is nothing to wait on: the hand-off runs once. XLII_PYTHON and
+# XLII_JOB_ID are set by the durable runner; a run outside one stops by name.
+[[step]]
+id = "handoff"
+once = true
+run = "\"${XLII_PYTHON:?runs only as the durable job an approved pull posted}\" -P -m xlii.instrument_scripts.transfer handoff --id {{inbox}} --to {{seat}} --by job"
+
+# Counts only, never a file's name; one try that may fail; its reply not kept
+# (porter W1, L3 — the same as fetch-for).
+[[step]]
+id = "tell"
+seat = "{{seat}}"
+ask = "Your file is in downloads/ — porter {{prev}}."
+continue_on_error = true
+keep_output = false

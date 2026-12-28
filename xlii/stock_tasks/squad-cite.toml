@@ -1,0 +1,14 @@
+name = "squad-cite"
+description = "Howie's squad: where a name lives and which tests touch it, then a read (params: name)"
+
+[params.name]
+required = true
+help = "a function, class or constant name in xlii"
+
+[[step]]
+run = "xlii buglog cite {{name}}"
+
+[[step]]
+ask = """You are reading for Howie, read-only. Above: where {{name}} is defined in xlii, with lines around each hit, and every test that mentions it with its source class and whether that test file is in the drift.
+
+Return quotes and locations only: for each definition, the file and line and the two or three lines that say what it does; for the tests, which pin its behaviour and how (their source class). Do not propose a change. Do not edit anything. Do not say the word "bug" — Howie decides that."""

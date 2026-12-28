@@ -1,0 +1,12 @@
+# HTTPS for the fabric: certificates Prosody shares (c2s TLS) and the phone's
+# photo uploads (XEP-0363). XLII_TLS = your email for Let's Encrypt, or
+# "internal" (default) for a local trial with Caddy's own CA.
+{$XLII_DOMAIN} {
+	tls {$XLII_TLS:internal}
+	respond "xlii fabric — point your XMPP client at {$XLII_DOMAIN}" 200
+}
+
+upload.{$XLII_DOMAIN} {
+	tls {$XLII_TLS:internal}
+	reverse_proxy prosody:5280
+}

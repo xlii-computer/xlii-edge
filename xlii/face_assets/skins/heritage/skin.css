@@ -1,0 +1,9 @@
+/* Retired mojo/xlii letter stream wash. Default Face uses the four-square
+   steel stamps in face.css. This pack is opt-in via Options → skins. */
+
+html[data-skin="pack:heritage"] .stream-mark {
+  background-image: url("/skins/heritage/stamp-mojo-steel.png");
+}
+html[data-skin="pack:heritage"] .stream-mark[data-posture="code"] {
+  background-image: url("/skins/heritage/stamp-xlii-steel-mirror.png");
+}

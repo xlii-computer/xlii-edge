@@ -1,0 +1,28 @@
+/* Graphite — Neutral grays with no blue cast and quiet accents. */
+
+html[data-skin="pack:graphite"] {
+  color-scheme: dark;
+  --bg: #18191b;
+  --bg-raised: #1f2023;
+  --bg-input: #26272b;
+  --fg: #c9cacc;
+  --fg-strong: #f2f2f3;
+  --fg-dim: #7c7e83;
+  --edge: #2f3034;
+  --edge-btn: #4a4c51;
+  --mojo: #a9a3c9;
+  --code: #9cb89a;
+  --warn: #c8b27a;
+  --error: #c98a8a;
+  --mono: "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+  --font-ui: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: var(--mono);
+}
+
+html[data-skin="pack:graphite"] #input { caret-color: #a9a3c9; }
+html[data-skin="pack:graphite"] #input:focus { border-color: #4a4c51; }
+html[data-skin="pack:graphite"] ::selection { background: #a9a3c9; color: #18191b; }
+html[data-skin="pack:graphite"] ::-webkit-scrollbar { width: 12px; }
+html[data-skin="pack:graphite"] ::-webkit-scrollbar-track { background: #18191b; }
+html[data-skin="pack:graphite"] ::-webkit-scrollbar-thumb { background: #2f3034; border: 1px solid #4a4c51; }
+html[data-skin="pack:graphite"] ::-webkit-scrollbar-thumb:hover { background: #4a4c51; }

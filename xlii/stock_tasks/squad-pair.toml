@@ -1,0 +1,9 @@
+name = "squad-pair"
+description = "Howie's squad: does a doctor finding explain this symptom? (params: symptom) — code, never applies a fix"
+
+[params.symptom]
+required = true
+help = "the symptom, in words (the row's first line)"
+
+[[step]]
+run = "xlii buglog pair {{symptom}}"

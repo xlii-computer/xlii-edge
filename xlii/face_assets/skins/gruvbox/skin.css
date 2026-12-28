@@ -1,0 +1,28 @@
+/* Gruvbox — Pavel Pertsev's Gruvbox, dark: warm brown-gray ground, cream text. */
+
+html[data-skin="pack:gruvbox"] {
+  color-scheme: dark;
+  --bg: #282828;
+  --bg-raised: #32302f;
+  --bg-input: #3c3836;
+  --fg: #ebdbb2;
+  --fg-strong: #fbf1c7;
+  --fg-dim: #a89984;
+  --edge: #504945;
+  --edge-btn: #665c54;
+  --mojo: #d3869b;
+  --code: #b8bb26;
+  --warn: #fabd2f;
+  --error: #fb4934;
+  --mono: "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+  --font-ui: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: var(--mono);
+}
+
+html[data-skin="pack:gruvbox"] #input { caret-color: #d3869b; }
+html[data-skin="pack:gruvbox"] #input:focus { border-color: #665c54; }
+html[data-skin="pack:gruvbox"] ::selection { background: #d3869b; color: #282828; }
+html[data-skin="pack:gruvbox"] ::-webkit-scrollbar { width: 12px; }
+html[data-skin="pack:gruvbox"] ::-webkit-scrollbar-track { background: #282828; }
+html[data-skin="pack:gruvbox"] ::-webkit-scrollbar-thumb { background: #504945; border: 1px solid #665c54; }
+html[data-skin="pack:gruvbox"] ::-webkit-scrollbar-thumb:hover { background: #665c54; }

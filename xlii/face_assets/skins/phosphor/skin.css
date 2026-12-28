@@ -1,0 +1,78 @@
+/* Phosphor — an amber CRT. One monospace typeface for everything, a faint
+   scanline over the transcript, a soft glow on the text, square corners; the
+   two posture marks burned amber. */
+
+html[data-skin="pack:phosphor"] {
+  color-scheme: dark;
+  --bg: #0b0904;
+  --bg-raised: #14100a;
+  --bg-input: #0f0c06;
+  --fg: #ffb000;
+  --fg-dim: #9a7418;
+  --edge: #3a2a08;
+  --edge-btn: #7a580e;
+  --mojo: #ffd166;
+  --code: #ffcf5c;
+  --warn: #ffe08a;
+  --error: #ff6a3d;
+  --mono: "IBM Plex Mono", "DejaVu Sans Mono", "Liberation Mono", Menlo, monospace;
+  --font-ui: var(--mono);
+  --font-mono: var(--mono);
+  --texture-transcript: url("/skins/phosphor/scanlines.svg");
+}
+
+html[data-skin="pack:phosphor"] .answer,
+html[data-skin="pack:phosphor"] .meta,
+html[data-skin="pack:phosphor"] .turn-user,
+html[data-skin="pack:phosphor"] .proposal,
+html[data-skin="pack:phosphor"] #input {
+  text-shadow: 0 0 6px rgba(255, 176, 0, 0.35);
+}
+html[data-skin="pack:phosphor"] .turn-user {
+  background: #14100a;
+  border-color: #7a580e;
+  border-radius: 0;
+  color: #ffcf5c;
+}
+html[data-skin="pack:phosphor"] .panel-return,
+html[data-skin="pack:phosphor"] .pane-action,
+html[data-skin="pack:phosphor"] .ql-btn,
+html[data-skin="pack:phosphor"] #jump-latest,
+html[data-skin="pack:phosphor"] #confirmbar button,
+html[data-skin="pack:phosphor"] #send,
+html[data-skin="pack:phosphor"] #flip,
+html[data-skin="pack:phosphor"] #heartbeat #stop,
+html[data-skin="pack:phosphor"] .menu-title,
+html[data-skin="pack:phosphor"] .menu-drop {
+  border-radius: 0;
+}
+html[data-skin="pack:phosphor"] .panel-return,
+html[data-skin="pack:phosphor"] .pane-action,
+html[data-skin="pack:phosphor"] .ql-btn,
+html[data-skin="pack:phosphor"] #confirmbar button { border-color: #7a580e; color: #ffb000; }
+html[data-skin="pack:phosphor"] .panel-return:hover,
+html[data-skin="pack:phosphor"] .pane-action:hover,
+html[data-skin="pack:phosphor"] .ql-btn:hover { background-color: #1f1808; border-color: #ffb000; color: #ffd166; }
+html[data-skin="pack:phosphor"] .proposal-approve:hover { background-color: #ffb000; color: #0b0904; }
+html[data-skin="pack:phosphor"] #send { background-color: #1f1808; border-color: #ffb000; }
+html[data-skin="pack:phosphor"] #input { border-radius: 0; caret-color: #ffb000; }
+html[data-skin="pack:phosphor"] #input:focus { border-color: #ffb000; }
+/* The two posture marks (mojo = talk, the XLII claw = lab), burned amber like
+   everything else on this tube. */
+html[data-skin="pack:phosphor"] .stream-mark {
+  background-image: url("/skins/phosphor/mark-talk.png");
+  filter: sepia(1) saturate(3) hue-rotate(-14deg) brightness(1.05);
+  mix-blend-mode: screen;
+  opacity: 0.16;
+  width: min(340px, 60%);
+}
+html[data-skin="pack:phosphor"] .stream-mark[data-posture="code"] {
+  background-image: url("/skins/phosphor/mark-lab.png");
+  filter: sepia(1) saturate(4) hue-rotate(-18deg) brightness(1.1);
+  opacity: 0.22;
+}
+html[data-skin="pack:phosphor"] ::selection { background: #ffb000; color: #0b0904; }
+html[data-skin="pack:phosphor"] ::-webkit-scrollbar { width: 12px; }
+html[data-skin="pack:phosphor"] ::-webkit-scrollbar-track { background: #0b0904; }
+html[data-skin="pack:phosphor"] ::-webkit-scrollbar-thumb { background: #3a2a08; border: 1px solid #7a580e; }
+html[data-skin="pack:phosphor"] ::-webkit-scrollbar-thumb:hover { background: #7a580e; }

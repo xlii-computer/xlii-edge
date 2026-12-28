@@ -1,0 +1,31 @@
+/* Paper — Warm white paper, near-black ink, a serif for prose; code stays monospace. */
+
+html[data-skin="pack:paper"] {
+  color-scheme: light;
+  --bg: #faf7f0;
+  --bg-raised: #ffffff;
+  --bg-input: #f2eee4;
+  --fg: #24211c;
+  --fg-strong: #0f0d0a;
+  --fg-dim: #6f685c;
+  --edge: #e2dccd;
+  --edge-btn: #bfb59f;
+  --mojo: #8a3fb3;
+  --code: #2f6b3a;
+  --warn: #8f6510;
+  --error: #a83a32;
+  --mono: "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+  --font-ui: "Charter", "Iowan Old Style", "Source Serif 4", Georgia, serif;
+  --font-mono: var(--mono);
+}
+
+/* The stock stream marks are inked for a dark ground. */
+html[data-skin="pack:paper"] .stream-mark { opacity: 0.08; mix-blend-mode: multiply; }
+html[data-skin="pack:paper"] #flip:not([data-overlay]) { background-color: #16161c; border-color: #2a2a33; }
+html[data-skin="pack:paper"] #input { caret-color: #8a3fb3; }
+html[data-skin="pack:paper"] #input:focus { border-color: #bfb59f; }
+html[data-skin="pack:paper"] ::selection { background: #8a3fb3; color: #faf7f0; }
+html[data-skin="pack:paper"] ::-webkit-scrollbar { width: 12px; }
+html[data-skin="pack:paper"] ::-webkit-scrollbar-track { background: #faf7f0; }
+html[data-skin="pack:paper"] ::-webkit-scrollbar-thumb { background: #e2dccd; border: 1px solid #bfb59f; }
+html[data-skin="pack:paper"] ::-webkit-scrollbar-thumb:hover { background: #bfb59f; }

@@ -1,0 +1,37 @@
+name = "fetch-for"
+description = "Porter's hand-off after an owner-approved `/play transmission add … for=<seat>` (proposals/porter.md W1) — that add posts this as a durable job; it waits until Transmission says the torrent is done, then copies the files that pass the hand-off check into the seat's downloads/, then tells the seat, counts only. A job posted by hand is refused at the hand-off: use `/play transmission handoff hash=… to=…`"
+
+[params.hash]
+required = true
+help = "the torrent's 40-hex info hash, as the add ledgered it"
+
+[params.seat]
+required = true
+help = "the roster seat the files go to (dj)"
+
+# auth: the daemon refused the login — under the runner's unit the vault may not
+# open (see `xlii job runner status`); the job waits for it like a download.
+# The durable runner sets XLII_PYTHON (xlii's own interpreter) and XLII_JOB_ID
+# (this job) on every step; a run outside a durable job stops here by name.
+[[step]]
+id = "wait-done"
+run = "\"${XLII_PYTHON:?runs only as the durable job an approved add posted}\" -P -m xlii.instrument_scripts.transmission done --hash {{hash}}"
+retry = { on = ["transient", "auth"], every = "1m", for = "2d" }
+
+[[step]]
+id = "handoff"
+once = true
+run = "\"${XLII_PYTHON:?runs only as the durable job an approved add posted}\" -P -m xlii.instrument_scripts.transmission handoff --hash {{hash}} --to {{seat}} --by job"
+
+# Then the seat is told (durable-jobs J5, a seat step): counts only — the
+# hand-off's own line ("handed off N, held M — names in porter's ledger"), never
+# a torrent's or a file's name (porter W1, L3). One try, and it may fail: the
+# files are handed off either way. Its reply is not kept — the job's last line
+# stays the hand-off's counts, never the seat's words (a seat that looks in
+# downloads/ would name the stranger's files).
+[[step]]
+id = "tell"
+seat = "{{seat}}"
+ask = "Your file is in downloads/ — porter {{prev}}."
+continue_on_error = true
+keep_output = false

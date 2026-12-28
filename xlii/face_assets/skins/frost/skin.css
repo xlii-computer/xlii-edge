@@ -1,0 +1,28 @@
+/* Frost — Cold blue-gray layers and pastel accents. */
+
+html[data-skin="pack:frost"] {
+  color-scheme: dark;
+  --bg: #2e3440;
+  --bg-raised: #3b4252;
+  --bg-input: #434c5e;
+  --fg: #e5e9f0;
+  --fg-strong: #eceff4;
+  --fg-dim: #9aa5b8;
+  --edge: #4c566a;
+  --edge-btn: #5e6f8c;
+  --mojo: #b48ead;
+  --code: #a3be8c;
+  --warn: #ebcb8b;
+  --error: #bf616a;
+  --mono: "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+  --font-ui: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: var(--mono);
+}
+
+html[data-skin="pack:frost"] #input { caret-color: #b48ead; }
+html[data-skin="pack:frost"] #input:focus { border-color: #5e6f8c; }
+html[data-skin="pack:frost"] ::selection { background: #b48ead; color: #2e3440; }
+html[data-skin="pack:frost"] ::-webkit-scrollbar { width: 12px; }
+html[data-skin="pack:frost"] ::-webkit-scrollbar-track { background: #2e3440; }
+html[data-skin="pack:frost"] ::-webkit-scrollbar-thumb { background: #4c566a; border: 1px solid #5e6f8c; }
+html[data-skin="pack:frost"] ::-webkit-scrollbar-thumb:hover { background: #5e6f8c; }

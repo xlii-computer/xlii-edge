@@ -1,0 +1,57 @@
+/* Claw — black glass, blood red, the XLII scratch. Colors ride the compiled
+   contract; the bitmaps are the two marks (mojo for talk, the XLII claw for
+   lab) as the stream stamp, plus a faint tiled scratch on the window body. */
+
+html[data-skin="pack:claw"] {
+  color-scheme: dark;
+  --bg: #0a0507;
+  --bg-raised: #140a0d;
+  --bg-input: #190c10;
+  --fg: #f3e6e6;
+  --fg-dim: #9c7f84;
+  --edge: #3a171d;
+  --edge-btn: #8a2430;
+  --mojo: #ff2f45;
+  --code: #ff8a5b;
+  --warn: #ffb347;
+  --error: #ff4d5e;
+  --mono: "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+  --font-ui: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: var(--mono);
+  --texture-bg: url("/skins/claw/bg.svg");
+}
+
+/* The two marks are the two postures: the mojo wordmark is the TALK face,
+   the XLII claw is the LAB face — every pack carries both and the stamp swaps
+   with the posture, like the default steel pair. */
+html[data-skin="pack:claw"] .stream-mark {
+  background-image: url("/skins/claw/mark-talk.png");
+  opacity: 0.16;
+  mix-blend-mode: screen;
+  width: min(340px, 60%);
+}
+html[data-skin="pack:claw"] .stream-mark[data-posture="code"] {
+  background-image: url("/skins/claw/mark-lab.png");
+  opacity: 0.26;
+}
+html[data-skin="pack:claw"] #menubar { border-bottom-color: #6b1a24; }
+html[data-skin="pack:claw"] .slot-chrome { border-bottom-color: #3a171d; }
+html[data-skin="pack:claw"] .turn-user {
+  border-color: #6b1a24;
+  border-radius: 10px 10px 2px 10px;
+  box-shadow: 0 0 0 1px rgba(255, 47, 69, 0.08), 0 6px 18px rgba(0, 0, 0, 0.45);
+}
+html[data-skin="pack:claw"] .proposal { border-left-color: #ff2f45; }
+html[data-skin="pack:claw"] .proposal-approve { border-color: #ff2f45; color: #ffd7dc; }
+html[data-skin="pack:claw"] .proposal-approve:hover { background-color: #6b1a24; color: #fff; }
+html[data-skin="pack:claw"] #send {
+  background-color: #6b1a24;
+  border-color: #ff2f45;
+  color: #fff;
+}
+html[data-skin="pack:claw"] #send:hover { background-color: #8a2430; }
+html[data-skin="pack:claw"] #input:focus { border-color: #ff2f45; }
+html[data-skin="pack:claw"] #jump-latest { border-color: #8a2430; }
+html[data-skin="pack:claw"] ::selection { background: #8a2430; color: #fff; }
+html[data-skin="pack:claw"] ::-webkit-scrollbar-thumb { background: #3a171d; border-radius: 6px; }
+html[data-skin="pack:claw"] ::-webkit-scrollbar-thumb:hover { background: #6b1a24; }

@@ -1,0 +1,26 @@
+name = "jev-weather-call"
+description = "Turn a raw forecast into a typed go/no-go decision with Jev — a decider verb, not a paragraph (params: place required, activity required)"
+
+[params.place]
+required = true
+help = "location to check (e.g. 'Austin TX')"
+
+[params.activity]
+required = true
+help = "what you want to do (e.g. 'run outside', 'pour a concrete slab', 'fly a drone')"
+
+[[step]]
+slash = "/plugin call open-meteo.geocode name={{place}}"
+
+[[step]]
+slash = "/plugin call open-meteo.daily_forecast latitude={{prev}} longitude={{prev}}"
+
+[[step]]
+slash = "/plugin call jev.choose state='{{prev}}' questions='{\"call\":{\"type\":\"choice\",\"instructions\":\"Given this forecast for {{place}}, should someone {{activity}} today?\",\"criteria\":{\"go\":\"conditions clearly support it\",\"wait\":\"borderline — better later or another day\",\"no\":\"conditions clearly against it\"}}}'"
+
+[[step]]
+ask = """Jev returned a typed choice ('go' / 'wait' / 'no') with a confidence and per-option probabilities for {{activity}} at {{place}}. This is the discipline: Jev decided, it did not write prose — the code/task owns what to do with the verdict.
+
+State Jev's choice and its confidence in one line, then give the one-sentence practical call. If the confidence is below ~0.6, say the forecast is genuinely borderline rather than forcing certainty.
+
+Note: the geocode→forecast handoff passes lat/long via the pipe; if the forecast step didn't resolve cleanly, say so plainly instead of guessing."""

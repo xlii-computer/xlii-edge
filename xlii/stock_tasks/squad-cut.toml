@@ -1,0 +1,9 @@
+name = "squad-cut"
+description = "Howie's squad: sort failing tests into the three buckets against this tree's drift (params: nodes) — code, no model"
+
+[params.nodes]
+required = true
+help = "the failing test node ids, space-separated (tests/test_x.py::test_y …)"
+
+[[step]]
+run = "xlii buglog cut {{nodes}}"

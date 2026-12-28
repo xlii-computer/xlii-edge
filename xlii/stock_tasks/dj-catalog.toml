@@ -1,0 +1,37 @@
+name = "dj-catalog"
+description = "Enrich one bounded batch of catalog artists and albums from keyless sources (MusicBrainz, Wikipedia), save short sourced tidbits for Live DJ, and list propose-only tag fixes (never writes audio files). Stop anytime and run again to resume from the next pending artist/album."
+
+[params.collection]
+default = ""
+help = "collection name to enrich (empty = all air-marked collections; off-air collections are never looked up)"
+
+[params.limit]
+default = "50"
+kind = "number"
+help = "max unique artist/album pairs to enrich in this batch (1 to 200; SQLite queue resumes cleanly across runs)"
+
+[params.budget]
+default = "300"
+kind = "number"
+help = "wall-time budget in seconds for this batch (remaining pairs stay pending for the next run)"
+
+[params.sources]
+default = "musicbrainz,wikipedia"
+enum = ["musicbrainz", "musicbrainz,wikipedia"]
+help = "keyless music sources to query (MusicBrainz <=1 req/s; stops automatically under DARK)"
+
+# Step 1: bounded enrichment batch — owner-approved plan action (library.enrich is plan: true).
+# Commits each completed artist/album pair immediately so stopping mid-batch loses nothing.
+[[step]]
+id = "enrich"
+slash = "/play library enrich collection={{collection}} limit={{limit}} budget={{budget}} sources={{sources}}"
+
+# Step 2: propose-only tag-fix report (emits /play tags set lines; never touches audio files).
+[[step]]
+id = "tags"
+slash = "/play library audit-tags collection={{collection}} limit=25"
+
+# Step 3: remaining queue counts and stored tidbit totals (local SQLite only).
+[[step]]
+id = "status"
+slash = "/play library enrich-status collection={{collection}}"

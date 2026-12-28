@@ -1,0 +1,673 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "xlii"
+dynamic = ["version"]  # single source: xlii/__init__.py __version__ — stamped by scripts/stamp_version.py (date + green-test count; a red suite refuses to stamp)
+description = "Personal AI substrate — Grok + xAI Collections, user-curated personas/docs/plugins, multi-key swarm. The Emacs of AI tooling (xlii = 42)."
+readme = "README.md"
+license = {text = "MIT"}
+authors = [
+  {name = "xlii", email = "hello@xlii.computer"},
+]
+keywords = ["ai", "agent", "xai", "grok", "cli"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "License :: OSI Approved :: MIT License",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+requires-python = ">=3.11"
+dependencies = [
+  "xai-sdk>=1.11",
+  "openai>=1.50",
+  "httpx>=0.28",  # direct: bootstrap/xai_mgmt/stt; openai now pins httpx2, not httpx
+  # anthropic-parity P0: xlii/anthropic_native.py speaks the Messages API through
+  # the official SDK (streaming, typed errors). 1.x runs on httpx2.
+  "anthropic>=1.13",
+  "loguru>=0.7",
+  "pathspec>=0.12",
+  "prompt_toolkit>=3",
+  "rich>=13",
+  "cryptography>=41",
+  "keyring>=24",
+  "pyyaml>=6",
+  # Instruments P4.0 (proposals/instruments.md): the shipped pair. A Python
+  # library is not found on PATH, so Doctor cannot discover it the way it finds
+  # mpv; both ship as dependencies and their stock cards (pillow.md, pypdf.md)
+  # play fixed verbs in xlii's own interpreter (xlii/instrument_scripts/).
+  # pypdf also stays in the `files` extra below, which named it first.
+  "pillow>=10.3",
+  "pypdf>=6",
+  # Onion pages OP4 (proposals/onion-pages.md): a deal's payment block shows its
+  # receive address as a QR, made on the server; pairing, the onion door and
+  # `xlii tor auth` print theirs with it too. Pure Python. It also stays in the
+  # `daemon` extra below, which named it first.
+  "qrcode>=7",
+]
+
+[project.optional-dependencies]
+mcp = [
+  "mcp>=1.30,<2",   # GHSA fixes in 1.30 (Dependabot 2026-11); 2.x is a new API. FastMCP server for the Grok Build bridge (xlii mcp deep-contexts)
+]
+daemon = [
+  # XMPP/OMEMO multi-machine fabric (xlii daemon). Live-verified 2026-07-15
+  # against slixmpp 1.17 / slixmpp-omemo 2.2 (xmpp-next Part A). The code
+  # targets the modern APIs: no XMLStream.process(), and encrypt_message's
+  # single-stanza return — hence the >=2 floor on slixmpp-omemo.
+  "slixmpp>=1.9",
+  "slixmpp-omemo>=2",
+  "qrcode>=7",  # optional pretty QR for `xlii pair`; ceremony works without it
+]
+tui = [
+  "textual>=0.60",       # optional full-screen front-end: xlii code --tui (tui-layer T6)
+  "textual-image>=0.7",  # true sixel/kitty/iterm image preview in the TUI transcript
+]
+web = [
+  # `xlii serve` — the Textual TUI in a browser tab (proposals/serve-web.md W1).
+  # Depends on the [tui] pins directly so `pip install "xlii[web]"` alone is
+  # honest: serving without the TUI installed is meaningless.
+  "textual-serve>=1.1",
+  "textual>=0.60",
+  "textual-image>=0.7",
+]
+pdf-render = [
+  # Render a PDF page to an image where poppler is absent (instruments P4.2): the
+  # pypdf card reads text and splits pages; this draws them. Doctor's extras
+  # reader proposes the install line; nothing installs it by itself.
+  "pymupdf>=1.24",
+]
+files = [
+  # Optional file handling for the upload locker (/upload, /locker).
+  "pypdf>=4",          # PDF → text extraction (proposals/upload-locker.md U3); also a default dependency since instruments P4.0
+  "tkinterdnd2>=0.4",  # real drag-and-drop in the /upload popup (the picker works without it)
+]
+remote = [
+  # SFTP branch of the ftp:// remote-filesystem provider (proposals/remote-fs.md).
+  # FTP/FTPS need nothing extra — they ride the stdlib ftplib.
+  "paramiko>=3",
+]
+pdf = [
+  # document-pdf: markdown→HTML→PDF (weasyprint best; fpdf2 pure-python fallback).
+  "markdown>=3.5",
+  "weasyprint>=62",
+  "fpdf2>=2.8.8",   # GHSA fixes in 2.8.8 (SVG <use> expansion, implicit URL loads)
+]
+pinecone = [
+  "pinecone>=5",
+]
+webdav = [
+  # WebDAV branch of the dav:// remote-filesystem provider
+  # (proposals/remote-backends.md, Vector W). A thin client over requests —
+  # PROPFIND/GET/PUT/DELETE/MKCOL — no dedicated webdav library needed.
+  "requests>=2.31",
+]
+audio = [
+  "mutagen>=1.47",  # the tags card's frame-level writer (set · batch-set · undo); GPL, so optional — never required
+]
+smb = [
+  # SMB/CIFS branch of the smb:// remote-filesystem provider
+  # (proposals/remote-backends.md, Vector M) — NAS / Windows shares.
+  "smbprotocol>=1.10",
+]
+dev = [
+  "pytest>=8",
+  "pytest-cov>=5",
+  "pytest-timeout>=2.3",
+  "ruff>=0.4",
+  "pyftpdlib>=1.5",  # local throwaway FTP server for tests/test_remotefs.py (no network)
+  "import-linter>=2",  # faces->kernel import contract (godzilla-mothra V0a); CI runs lint-imports
+  # ~35 test modules importorskip("textual") and several import it at module
+  # scope, so without the [tui] pins the whole TUI/panes/dock suite either skips
+  # or fails to collect — silently, which is worse. Self-referencing the extra
+  # keeps the pins in one place; textual itself pulls platformdirs and
+  # markdown-it-py[linkify], and textual-image pulls pillow.
+  # NOT added: [daemon] and [web]. tests/test_cli.py and tests/test_serve_web.py
+  # assert the *friendly hint* shown when those extras are absent, so installing
+  # them here would turn four passing tests into skips. They belong in a
+  # full-extras CI leg, not in dev.
+  "xlii[tui]",
+]
+
+[project.scripts]
+xlii = "xlii.cli:main"
+
+[project.urls]
+Homepage = "https://xlii.computer"
+# Official lab checkout (this repo; org home). Public release: github.com/xlii-computer/xlii
+Repository = "https://github.com/xlii-computer/xlii-lab"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["xlii*"]
+
+[tool.setuptools.dynamic]
+version = {attr = "xlii.__version__"}
+
+[tool.setuptools.package-data]
+"xlii.stock_plugins" = ["*.md"]
+"xlii.instrument_scripts" = ["*.xml"]  # the sketchbook's ImageMagick security policy (magick_policy.xml)
+"xlii.tui" = ["*.nfo"]  # bundled default splash screen (xlii/tui/splash.nfo)
+"xlii" = ["prompts/*.md", "help/**/*.yaml", "help/**/*.md", "selfwiki/**/*.md", "stock_roles/*.md", "stock_skills/**/*.md", "stock_personas/*.md", "face_assets/*.html", "face_assets/**/*.css", "face_assets/**/*.js", "face_assets/**/*.png", "face_assets/**/*.svg", "face_assets/**/*.toml", "face_assets/**/*.jpg", "face_assets/**/*.jpeg", "face_assets/**/*.webp", "face_assets/**/*.gif", "face_assets/**/*.woff2", "face_assets/**/*.webm", "face_assets/**/*.webmanifest", "provider_manifests/*.toml", "lint_packs/*.md", "lint_packs/samples/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+timeout = 30
+filterwarnings = [
+  "ignore::DeprecationWarning:pathspec.*",
+]
+
+# Coverage source scope for local/IDE runs (matches CI: pytest -q --cov=xlii
+# --cov-report=xml). Lets `pytest --cov` work without repeating --cov=xlii
+# on the command line or wiring it into every IDE test-runner config.
+[tool.coverage.run]
+source = ["xlii"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 120
+
+[tool.ruff.lint]
+# Start with the high-signal bug classes (syntax errors, undefined names,
+# unused imports, redefinitions). Style rules can ratchet up later.
+select = [
+  "E9", "F",
+  # CodeQL slice 1 (2026-09-27): the quality classes ruff can own locally so the
+  # gate catches them before GitHub does — file handles, string concatenation,
+  # method first-arg naming, implicit returns, self-comparison. ISC is the
+  # bug-catching trio only (ISC001/002 accidental adjacent-literal concat, ISC003
+  # explicit `+` concat); ISC004 is a stylistic parenthesize-in-collection rule
+  # that only flags intentional multi-line strings, so it stays out.
+  "SIM115", "ISC001", "ISC002", "ISC003", "N805", "RET503", "PLR0124",
+]
+
+# ---------------------------------------------------------------------------
+# Import contract (godzilla-mothra V0a): faces import kernel, NEVER the
+# reverse. Faces = xlii.tui, xlii.panes, xlii.tui_textual; kernel = every
+# other xlii module. The 22 remaining ignore_imports edges are the FROZEN
+# Stage-0 baseline (exact, never wildcarded): no new entries ever; Stage 1
+# burns the list down. The ONE edge beyond that baseline is the B1 face-deck
+# seam (xlii.face_panes -> xlii.panes.dock): the browser face drives the SAME
+# headless Dock the TUI projects rather than reimplementing the layout, and the
+# whole seam is that one exact import — narrowed on purpose so Stage 1 can
+# retire it by relocating the headless dock out of the face package.
+# unmatched_ignore_imports_alerting=error keeps the baseline
+# honest in both directions (a fixed edge must be deleted here in the same
+# PR). scripts/check_contracts.py verifies source_modules stays in sync with
+# the filesystem (including PEP 420 namespace-dir escapes grimp cannot see),
+# so a NEW kernel module cannot dodge the contract.
+# ---------------------------------------------------------------------------
+[tool.importlinter]
+root_packages = ["xlii"]
+
+[[tool.importlinter.contracts]]
+name = "faces import kernel, never the reverse"
+type = "forbidden"
+forbidden_modules = ["xlii.tui", "xlii.panes", "xlii.tui_textual"]
+unmatched_ignore_imports_alerting = "error"
+source_modules = [
+  "xlii.__main__",
+  "xlii.about",
+  "xlii.acp_client",
+  "xlii.action_claims",
+  "xlii.active_session",
+  "xlii.addressing",
+  "xlii.address_book",
+  "xlii.admin_lock",
+  "xlii.agent",
+  "xlii.agent_browser",
+  "xlii.browser_work",
+  "xlii.agent_dispatch",
+  "xlii.agent_render",
+  "xlii.agent_stats",
+  "xlii.agy_acp",
+  "xlii.alt_version",
+  "xlii.anthropic_caps",
+  "xlii.anthropic_native",
+  "xlii.anthropic_server_tools",
+  "xlii.appster_desk",
+  "xlii.artifact_preview",
+  "xlii.artifacts",
+  "xlii.atlas_hands",
+  "xlii.atlas_runs",
+  "xlii.atomicio",
+  "xlii.attach",
+  "xlii.bearings",
+  "xlii.bedrock_caps",
+  "xlii.bedrock_native",
+  "xlii.bind_form",
+  "xlii.bind_posture",
+  "xlii.binds",
+  "xlii.bootstrap",
+  "xlii.brain_budget",
+  "xlii.brain_ledger",
+  "xlii.brain_posture",
+  "xlii.brain_test",
+  "xlii.brains",
+  "xlii.browse_popup",
+  "xlii.buglog",
+  "xlii.buglog_self",
+  "xlii.buglog_doctor",
+  "xlii.buglog_squad",
+  "xlii.buglog_graduate",
+  "xlii.catalog_form",
+  "xlii.turn_signals",
+  "xlii.buglog_road",
+  "xlii.buglog_change",
+  "xlii.house_door",
+  "xlii.house_look",
+  "xlii.house_map",
+  "xlii.mojo_status",
+  "xlii.house_switch",
+  "xlii.routing_check",
+  "xlii.buglog_report",
+  "xlii.radio",
+  "xlii.radio_interlude",
+  "xlii.transport",
+  "xlii.voices",
+  "xlii.xlii_debug",
+  "xlii.chat_backend",
+  "xlii.chat_router",
+  "xlii.code_overlay",
+  "xlii.coding_router",
+  "xlii.chat_tiers",
+  "xlii.checkpoints",
+  "xlii.child_env",
+  "xlii.chunker",
+  "xlii.ci_judge",
+  "xlii.cli",
+  "xlii.client",
+  "xlii.cmds",
+  "xlii.command_class",
+  "xlii.commands",
+  "xlii.commands_help",
+  "xlii.config",
+  "xlii.config_form",
+  "xlii.console_catalog",
+  "xlii.console_prompt",
+  "xlii.context",
+  "xlii.context_budget",
+  "xlii.context_compact",
+  "xlii.conversation",
+  "xlii.cost",
+  "xlii.cron",
+  "xlii.curation",
+  "xlii.daemon",
+  "xlii.daemon_avatar",
+  "xlii.daemon_commands",
+  "xlii.desk_digest",
+  "xlii.dj_remote",
+  "xlii.daemon_gate",
+  "xlii.daemon_kill",
+  "xlii.daemon_lifecycle",
+  "xlii.daemon_setup_form",
+  "xlii.daemon_toml",
+  "xlii.debug_mode",
+  "xlii.deep_search",
+  "xlii.desk",
+  "xlii.desk_files",
+  "xlii.destroy",
+  "xlii.doc",
+  "xlii.docgen",
+  "xlii.doctor",
+  "xlii.door_tools",
+  "xlii.editor",
+  "xlii.embedder",
+  "xlii.email",
+  "xlii.episode",
+  "xlii.exit_sequence",
+  "xlii.fabric",
+  "xlii.fabric_projects",
+  "xlii.face_glass_clear",
+  "xlii.face_panes",
+  "xlii.face_instance",
+  "xlii.face_receipt",
+  "xlii.face_remote",
+  "xlii.failure_class",
+  "xlii.findings",
+  "xlii.farm",
+  "xlii.farm_market",
+  "xlii.farm_muc",
+  "xlii.farm_post",
+  "xlii.farm_schedule",
+  "xlii.forecast_ledger",
+  "xlii.farm_view",
+  "xlii.farm_xmpp",
+  "xlii.film_cuts",
+  "xlii.fleet_status",
+  "xlii.frontmatter",
+  "xlii.fuzzy",
+  "xlii.jam",
+  "xlii.ladders",
+  "xlii.gig_form",
+  "xlii.grid_form",
+  "xlii.git_status",
+  "xlii.glass",
+  "xlii.harness",
+  "xlii.help_corpus",
+  "xlii.instrument_run",
+  "xlii.instrument_scripts",
+  "xlii.agent_desk",
+  "xlii.gdrive",
+  "xlii.gemini_cache",
+  "xlii.gemini_caps",
+  "xlii.gemini_native",
+  "xlii.gemini_rest",
+  "xlii.gemini_server_tools",
+  "xlii.google_oauth",
+  "xlii.key_scrub",
+  "xlii.lyria_wire",
+  "xlii.quentin_spend",
+  "xlii.cc_watch",
+  "xlii.instruments",
+  "xlii.hints",
+  "xlii.home_catalog",
+  "xlii.fabric_approvals",
+  "xlii.home_brain",
+  "xlii.xai_pricing",
+  "xlii.hooks",
+  "xlii.house_view",
+  "xlii.housekeep",
+  "xlii.human_gate",
+  "xlii.ignore",
+  "xlii.image_preview",
+  "xlii.imagine_run",
+  "xlii.inbox",
+  "xlii.install_form",
+  "xlii.interactive",
+  "xlii.jid_form",
+  "xlii.jid_house",
+  "xlii.job_asks",
+  "xlii.job_board",
+  "xlii.job_run",
+  "xlii.job_runner",
+  "xlii.job_runs",
+  "xlii.job_steps",
+  "xlii.jobs",
+  "xlii.journal",
+  "xlii.journal_daemon",
+  "xlii.launch",
+  "xlii.legacy_migrate",
+  "xlii.library",
+  "xlii.library_enrich",
+  "xlii.loadout_paths",
+  "xlii.login_path",
+  "xlii.loop",
+  "xlii.mail_screen",
+  "xlii.loop_bundle",
+  "xlii.loop_collusion",
+  "xlii.loop_judge",
+  "xlii.loop_verdict",
+  "xlii.manifest",
+  "xlii.maps_places",
+  "xlii.maps_remote",
+  "xlii.maps_route",
+  "xlii.mcp",
+  "xlii.mcp_client",
+  "xlii.mcp_deep_context",
+  "xlii.media_client",
+  "xlii.media_in",
+  "xlii.media_out",
+  "xlii.minted",
+  "xlii.mode_contract",
+  "xlii.mode_controller",
+  "xlii.model_profiles",
+  "xlii.multimodal",
+  "xlii.muse_acp",
+  "xlii.node_install",
+  "xlii.node_keys",
+  "xlii.omemo_payload",
+  "xlii.onboard",
+  "xlii.onboard_card",
+  "xlii.brain_knobs",
+  "xlii.openai_caps",
+  "xlii.openai_native",
+  "xlii.openai_server_tools",
+  "xlii.opening_shop",
+  "xlii.occ_bus",
+  "xlii.occupancy",
+  "xlii.occupancy_store",
+  "xlii.outbox",
+  "xlii.panic_mail",
+  "xlii.pairing_gate",
+  "xlii.panel_views",
+  "xlii.paperbot_desk",
+  "xlii.broker_desk",
+  "xlii.paste_collapse",
+  "xlii.pdf_render",
+  "xlii.pdf_run",
+  "xlii.pdf_sources",
+  "xlii.pdf_text",
+  "xlii.persona",
+  "xlii.plan_ops",
+  "xlii.evaluator",
+  "xlii.plugin",
+  "xlii.plugin_builders",
+  "xlii.key_slots",
+  "xlii.lint",
+  "xlii.lint_form",
+  "xlii.refusal",
+  "xlii.reflex",
+  "xlii.handoff",
+  "xlii.onboard_discover",
+  "xlii.onboard_interview",
+  "xlii.seat_look",
+  "xlii.seat_restock",
+  "xlii.seat_room",
+  "xlii.stack_aws",
+  "xlii.stack_cli",
+  "xlii.stack_cloudflare",
+  "xlii.stack_github",
+  "xlii.stack_supabase",
+  "xlii.stock_seats",
+  "xlii.plugin_call",
+  "xlii.plugin_form",
+  "xlii.plugin_make_form",
+  "xlii.plugin_manifest",
+  "xlii.plugin_scaffold",
+  "xlii.plugin_subscribe_form",
+  "xlii.plugin_transforms",
+  "xlii.pool",
+  "xlii.pool_sources",
+  "xlii.power",
+  "xlii.pr_watch",
+  "xlii.profile",
+  "xlii.provider_models",
+  "xlii.providers",
+  "xlii.qr_gallery",
+  "xlii.glyphs",
+  "xlii.stream_feed",
+  "xlii.project_fingerprint",
+  "xlii.project_paths",
+  "xlii.provider_docs",
+  "xlii.project_resolver",
+  "xlii.project_rules",
+  "xlii.project_scan",
+  "xlii.radio_news",
+  "xlii.rail",
+  "xlii.recent_desks",
+  "xlii.refs",
+  "xlii.registry",
+  "xlii.remote_form",
+  "xlii.remote_handlers",
+  "xlii.remotefs",
+  "xlii.repl",
+  "xlii.repl_cmds",
+  "xlii.repl_history_util",
+  "xlii.repl_redact",
+  "xlii.repl_state",
+  "xlii.reply_home",
+  "xlii.repo_map",
+  "xlii.role",
+  "xlii.roster",
+  "xlii.roster_form",
+  "xlii.runner_service",
+  "xlii.save_copy",
+  "xlii.scratch",
+  "xlii.seat_caps",
+  "xlii.scribe_inbox",
+  "xlii.scribe_lists",
+  "xlii.seat_mouths",
+  "xlii.seat_form",
+  "xlii.seat_run",
+  "xlii.seat_tier",
+  "xlii.secondary_ai",
+  "xlii.secretary",
+  "xlii.selfwiki",
+  "xlii.serve_face",
+  "xlii.serve_gate",
+  "xlii.faux_phone",
+  "xlii.faux_phone_door",
+  "xlii.serve_public",
+  "xlii.serve_spool",
+  "xlii.server_tools",
+  "xlii.session_boot",
+  "xlii.session_meter",
+  "xlii.session_state",
+  "xlii.shell_run",
+  "xlii.shell_suggest",
+  "xlii.shell_toolkit",
+  "xlii.shellgate",
+  "xlii.skills",
+  "xlii.skin_packs",
+  "xlii.spend_grants",
+  "xlii.harness_grants",
+  "xlii.tool_guidance",
+  "xlii.status",
+  "xlii.stock_plugins",
+  "xlii.storage",
+  "xlii.storage_backend",
+  "xlii.storage_drive",
+  "xlii.face_door",
+  "xlii.mojo_box",
+  "xlii.mojo_box_app",
+  "xlii.approve_card",
+  "xlii.approve_card_app",
+  "xlii.operator_hand",
+  "xlii.memory_move",
+  "xlii.storage_pinecone",
+  "xlii.stt",
+  "xlii.supabase_registry",
+  "xlii.swarm",
+  "xlii.sweep",
+  "xlii.sync",
+  "xlii.system_profile",
+  "xlii.tailnet",
+  "xlii.tor",
+  "xlii.onion_setup",
+  "xlii.onion_door",
+  "xlii.tor_service",
+  "xlii.pages",
+  "xlii.pages_inbox",
+  "xlii.pages_serve",
+  "xlii.pages_sign",
+  "xlii.redact",
+  "xlii.talk_thread",
+  "xlii.task_form",
+  "xlii.task_shapes",
+  "xlii.tasks",
+  "xlii.terminal_image",
+  "xlii.text_hygiene",
+  "xlii.attachment_hygiene",
+  "xlii.theme",
+  "xlii.tool_context",
+  "xlii.tool_gating",
+  "xlii.tool_maker",
+  "xlii.tool_handlers",
+  "xlii.tool_schemas",
+  "xlii.tools",
+  "xlii.totp",
+  "xlii.tracelog",
+  "xlii.transcript",
+  "xlii.turn_events",
+  "xlii.turn_owner",
+  "xlii.turn_prompt",
+  "xlii.user_places",
+  "xlii.turn_receipt",
+  "xlii.turn_store",
+  "xlii.turn_text",
+  "xlii.url_safe",
+  "xlii.ui",
+  "xlii.upload_popup",
+  "xlii.vault",
+  "xlii.wallet_watch",
+  "xlii.watch_calendar",
+  "xlii.watch_charts",
+  "xlii.watch_digest",
+  "xlii.watch_engine",
+  "xlii.watch_score",
+  "xlii.watch_triggers",
+  "xlii.webcode_mail",
+  "xlii.wiki",
+  "xlii.wiki_author",
+  "xlii.wiki_retrieval",
+  "xlii.window_shot",
+  "xlii.workbench",
+  "xlii.worker_agent",
+  "xlii.ws_protocol",
+  "xlii.ws_server",
+  "xlii.x_oauth",
+  "xlii.xai_mgmt",
+  "xlii.toolroom_ledger",
+  "xlii.courier_desk",
+  "xlii.mechanic_desk",
+  "xlii.widget_wire",
+  "xlii.phone_handoff",
+  "xlii.xmpp_redial",
+  "xlii.xmpp_send",
+  "xlii.xtool_catalog",
+]
+ignore_imports = [
+  "xlii.cmds.sessions.chat -> xlii.tui_textual",
+  "xlii.cmds.sessions.code -> xlii.tui.input_chrome",
+  "xlii.cmds.sessions.code -> xlii.tui_textual",
+  "xlii.face_panes.deck -> xlii.panes.dock",
+  "xlii.harness.session -> xlii.tui.preview",
+  "xlii.repl -> xlii.tui.input_chrome",
+  "xlii.repl_cmds.code -> xlii.tui_textual",
+  "xlii.repl_cmds.config_panel -> xlii.tui.panels",
+  "xlii.repl_cmds.edithere -> xlii.tui.panels",
+  "xlii.repl_cmds.edithere -> xlii.tui.preview",
+  "xlii.repl_cmds.file_tab -> xlii.tui.panels",
+  "xlii.repl_cmds.history -> xlii.tui.panels",
+  "xlii.repl_cmds.howto -> xlii.tui.panels",
+  "xlii.repl_cmds.image -> xlii.tui.panels",
+  "xlii.repl_cmds.knowledge -> xlii.tui.panels",
+  "xlii.repl_cmds.knowledge -> xlii.tui.plugins_panel",
+  "xlii.repl_cmds.nfo -> xlii.tui.splash",
+  "xlii.repl_cmds.remote -> xlii.tui.panels",
+  "xlii.repl_cmds.remote -> xlii.tui.remote_wizard",
+  "xlii.repl_cmds.replay -> xlii.tui.preview",
+  "xlii.repl_cmds.theme -> xlii.tui.panels",
+  "xlii.terminal_image -> xlii.tui.transcript",
+  "xlii.ui -> xlii.tui",
+  "xlii.ui -> xlii.tui.panels",
+  "xlii.ui -> xlii.tui.renderer",
+]
+
+# Onion pages OP2 (proposals/onion-pages.md): a stranger's post reaches the
+# pages server and its inbox, nothing past them — no tool, no shell, no model,
+# no seat, no job. The gate's last line: "no code path from the receiver
+# reaches a tool, a shell, a model or a seat". OP3's verifier (pages_sign)
+# runs ssh-keygen, so it is the owner's side only and forbidden here too. Direct imports only: xlii's
+# lazy in-function imports connect nearly everything on paper (project_paths
+# → persona → … → tools), so the indirect half is a runtime test instead —
+# tests/test_onion_pages.py posts an answer in a fresh process and checks none
+# of these modules was ever loaded.
+[[tool.importlinter.contracts]]
+name = "the pages receiver reaches no tool, shell, model or seat"
+type = "forbidden"
+allow_indirect_imports = true
+source_modules = ["xlii.pages_serve", "xlii.pages_inbox"]
+forbidden_modules = [
+  "xlii.agent", "xlii.agent_dispatch", "xlii.harness", "xlii.tools", "xlii.tool_handlers",
+  "xlii.chat_backend", "xlii.providers", "xlii.conversation", "xlii.seat_run", "xlii.job_runs",
+  "xlii.shell_run", "xlii.shellgate", "xlii.inbox", "xlii.pages_sign",
+]

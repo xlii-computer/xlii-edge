@@ -1,0 +1,28 @@
+/* Ocean — Deep navy layers, teal for code, coral for Mojo. */
+
+html[data-skin="pack:ocean"] {
+  color-scheme: dark;
+  --bg: #0a1a24;
+  --bg-raised: #0f2431;
+  --bg-input: #12303f;
+  --fg: #d4e7ef;
+  --fg-strong: #f2fbff;
+  --fg-dim: #6f93a3;
+  --edge: #1b3a4a;
+  --edge-btn: #2c5a6e;
+  --mojo: #ff7a8a;
+  --code: #4fd1c5;
+  --warn: #f6c177;
+  --error: #ff6b6b;
+  --mono: "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+  --font-ui: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: var(--mono);
+}
+
+html[data-skin="pack:ocean"] #input { caret-color: #ff7a8a; }
+html[data-skin="pack:ocean"] #input:focus { border-color: #2c5a6e; }
+html[data-skin="pack:ocean"] ::selection { background: #ff7a8a; color: #0a1a24; }
+html[data-skin="pack:ocean"] ::-webkit-scrollbar { width: 12px; }
+html[data-skin="pack:ocean"] ::-webkit-scrollbar-track { background: #0a1a24; }
+html[data-skin="pack:ocean"] ::-webkit-scrollbar-thumb { background: #1b3a4a; border: 1px solid #2c5a6e; }
+html[data-skin="pack:ocean"] ::-webkit-scrollbar-thumb:hover { background: #2c5a6e; }

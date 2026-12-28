@@ -1,0 +1,43 @@
+name = "ci-focused-test-audit"
+description = "Run one focused pytest target, then audit what its result proves (params: target, question required)"
+
+[params.target]
+required = true
+help = "specific test file, directory, or node id; never defaults to the full suite"
+
+[params.question]
+required = true
+help = "protection, fixture, failure, or false-pass question to audit"
+
+[[step]]
+id = "method"
+slash = "/skill ci-and-test-audit"
+
+[[step]]
+id = "baseline"
+run = "git rev-parse HEAD && git status --short --branch && python --version"
+
+[[step]]
+id = "focused"
+run = "python -m pytest {{target}} -q"
+on_failure = "audit"
+
+[[step]]
+id = "green-note"
+run = "printf 'Focused command exited 0; a green result is not proof of regression protection.'"
+
+[[step]]
+id = "audit"
+ask = """Use the attached ci-and-test-audit procedure for this read-only executed audit.
+
+Question: {{question}}
+Requested target: {{target}}
+Exact focused command: python -m pytest <target> -q
+Revision, dirty-tree state, and interpreter:
+{{steps.baseline.output}}
+Focused command output:
+{{steps.focused.output}}
+
+Running this task authorized only the focused command above. Do not rerun it, run a broader suite, edit files, or perform mutation testing. Inspect relevant test and production sources with read-only tools when needed. Treat both pass and fail output as evidence with limits: a green run does not prove the oracle catches regressions, and a red run does not by itself prove the owning defect. Classify conclusions as reproduced defect, supported cost, hypothesis, or unavailable evidence.
+
+Return: Baseline and exact executed command; Confirmed findings with citations; Supported costs and unproven hypotheses; Protection/coverage the result does and does not establish; Recommended smallest correction and validation limits."""

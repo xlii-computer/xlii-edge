@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" shape-rendering="crispEdges">
+  <rect width="24" height="24" fill="#5a5a5a"/>
+  <rect width="24" height="1" fill="#0a0a0a"/><rect width="1" height="24" fill="#0a0a0a"/>
+  <rect x="1" y="1" width="22" height="1" fill="#303030"/><rect x="1" y="1" width="1" height="22" fill="#303030"/>
+  <rect y="23" width="24" height="1" fill="#e0e0e0"/><rect x="23" width="1" height="24" fill="#e0e0e0"/>
+  <rect x="1" y="22" width="22" height="1" fill="#a8a8a8"/><rect x="22" y="1" width="1" height="22" fill="#a8a8a8"/>
+</svg>

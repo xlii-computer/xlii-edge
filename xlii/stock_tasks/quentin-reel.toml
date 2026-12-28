@@ -1,0 +1,102 @@
+name = "quentin-reel"
+description = "Quentin's producer pipeline (proposals/quentin-seat.md, speak-easy #65): initializes a production folder on quentin's desk, asks scribe for the script, asks iris for the key-frame direction, generates the key frame (gemini-image, owner's yes), asks quentin for the Lyria score direction, scores it (gemini-music generate-clip, owner's yes), stages production.json, starts the SLOPCANNON render with your max_credits ceiling (owner's yes), and delivers the finished summary with the house-owned spend ledger. Every paid step is gated on your approval and checked against quentin's daily dollar and Cannon Credit caps before anything is sent. Run with: /tasks --durable quentin-reel name=my-reel brief=\"a neon street at midnight\" max_credits=100"
+
+[params.name]
+required = true
+kind = "new-name"
+help = "the production's slug (letters, digits, . _ -): stored at ~/.xlii/agents/quentin/desk/films/<name>/"
+
+[params.brief]
+required = true
+help = "what the production is about — story, visual mood, musical tone"
+
+[params.max_credits]
+default = "100"
+kind = "number"
+help = "whole-project Cannon Credit ceiling for the SLOPCANNON render (checked against quentin's daily credits cap)"
+
+[params.rights_accepted]
+default = "none"
+help = "SLOPCANNON rights version (rights-YYYY-MM-DD-vN) after you have read `slopcannon rights` verbatim; leave as none until read"
+
+[params.assembly]
+default = "server"
+enum = ["server", "local"]
+help = "server (included on SLOPCANNON) or local (ffmpeg on this box)"
+
+# 1. Create quentin's film folder (~/.xlii/agents/quentin/desk/films/<name>/) and brief.md. Free.
+[[step]]
+id = "init"
+slash = "/play quentin init name={{name}} brief={{brief}} max_credits={{max_credits}}"
+
+# 2. Scribe writes the short film script, beat sheet, and tone notes.
+[[step]]
+id = "script"
+seat = "scribe"
+ask = """Write a tight 30-second short film script and beat sheet for Quentin's production '{{name}}'.
+
+Owner's brief: {{brief}}
+
+Include:
+1. Logline (1 sentence).
+2. 3–4 visual beats (what the camera sees, light, motion).
+3. Key frame moment (the single most iconic still image that sets the look).
+4. Musical cue (genre, tempo/BPM, instruments, mood — instrumental or vocals).
+
+Keep it concise (under 250 words). Plain text only."""
+
+# 3. Save scribe's script (passed on stdin as data) into script.md on quentin's desk. Free.
+[[step]]
+id = "save-script"
+slash = "/play quentin brief name={{name}} reply={{steps.script.output}}"
+
+# 4. Iris composes a single concrete key-frame image prompt (no paid tool call here; the next step asks the owner).
+[[step]]
+id = "art"
+seat = "iris"
+ask = """You are art-directing the key frame for Quentin's short film '{{name}}'.
+
+Owner's brief: {{brief}}
+
+Scribe's script:
+{{steps.script.output}}
+
+Write ONE concise image-generation prompt (1–2 sentences: subject, lens, lighting, palette, composition) for the film's opening key frame. Do NOT call generate_image yourself — the next step puts your prompt on the owner's approval line with its price. Reply with ONLY the prompt text."""
+
+# 5. Owner's paid line: generate keyframe.png via gemini-image (price shown; checked against quentin's daily dollar cap).
+[[step]]
+id = "frame"
+slash = "/play gemini-image generate prompt={{steps.art.output}} output=~/.xlii/agents/quentin/desk/films/{{name}}/keyframe.png"
+
+# 6. Quentin composes the concise Lyria music prompt for the 30-second score.
+[[step]]
+id = "score-dir"
+seat = "quentin"
+ask = """Write ONE concise Lyria 3 Clip music prompt (genre, BPM, key, instruments, mood, instrumental or vocals) to score the 30-second short film '{{name}}'.
+
+Owner's brief: {{brief}}
+
+Scribe's script:
+{{steps.script.output}}
+
+Reply with ONLY the music prompt text (under 300 characters)."""
+
+# 7. Owner's paid line: score the key frame with Lyria 3 Clip (price shown; checked against quentin's daily dollar cap).
+[[step]]
+id = "score"
+slash = "/play gemini-music generate-clip prompt={{steps.score-dir.output}} image=~/.xlii/agents/quentin/desk/films/{{name}}/keyframe.png output=~/.xlii/agents/quentin/desk/films/{{name}}/score.mp3"
+
+# 8. Stage production.json (song=score.mp3, references=[keyframe.png], zero gate keys). Free.
+[[step]]
+id = "stage"
+slash = "/play quentin stage name={{name}} brief={{brief}}"
+
+# 9. Owner's paid line: start SLOPCANNON render with max_credits ceiling (checked against quentin's daily Cannon Credits cap).
+[[step]]
+id = "render"
+slash = "/play slopcannon run folder=~/.xlii/agents/quentin/desk/films/{{name}} production=production.json rights_accepted={{rights_accepted}} approve=all max_credits={{max_credits}} assembly={{assembly}}"
+
+# 10. Deliver the finished folder summary on quentin's desk alongside the read-only house spend ledger. Free.
+[[step]]
+id = "deliver"
+slash = "/play quentin deliver name={{name}}"

@@ -1,0 +1,61 @@
+<!doctype html>
+<!-- Frozen first paint for xlii-desktop: this launch's splash — a random image
+     from the owner's splash folder (~/.config/xlii/splash/) or the cast (a roster
+     seat's own talk image, named look:<seat>), picked by the Rust side (`splash`
+     command) — on black, "loading…" under it. The face's curtain shows the SAME
+     image (`&splash=<name>` on the face URL; a cast pick comes from the seat's own
+     /look route there), so launch is one curtain from the first frame. Rust
+     navigates to the face after handshake; this page's own navigate is the fallback. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>xlii</title>
+  <style>
+    /* identical to the face's #curtain, so the hand-off does not move */
+    html, body { margin: 0; height: 100%; background: #000; color: #6a6a75;
+      font: 12px/1.4 system-ui, sans-serif; letter-spacing: .04em; }
+    body { display: grid; place-items: center; }
+    img { max-width: min(70vw, 560px); max-height: 74vh; width: auto; height: auto; object-fit: contain; }
+    img[hidden] { display: none; }
+    p { position: fixed; left: 0; right: 0; bottom: 24px; margin: 0; text-align: center; }
+  </style>
+</head>
+<body>
+  <img id="splash" alt="" draggable="false" hidden>
+  <p id="msg">loading…</p>
+  <script>
+  (async () => {
+    const msg = document.getElementById("msg");
+    const t = window.__TAURI__;
+    if (!t || !t.core) return;
+    let splashQ = "";
+    try {
+      const s = await t.core.invoke("splash");
+      if (s && s.data_url) {
+        const img = document.getElementById("splash");
+        img.src = s.data_url;
+        img.hidden = false;
+        splashQ = "&splash=" + encodeURIComponent(s.name);
+      }
+    } catch (_e) { /* no splash: black and loading… */ }
+    for (;;) {
+      try {
+        const err = await t.core.invoke("spawn_error");
+        if (err) { msg.textContent = String(err); return; }
+        const h = await t.core.invoke("handshake");
+        if (h && h.port && h.token) {
+          location.replace(
+            "http://127.0.0.1:" + h.port + "/?token=" + encodeURIComponent(h.token) + splashQ
+          );
+          return;
+        }
+      } catch (e) {
+        msg.textContent = (e && e.message) || "loading…";
+      }
+      await new Promise((r) => setTimeout(r, 120));
+    }
+  })();
+  </script>
+</body>
+</html>

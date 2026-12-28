@@ -1,0 +1,9 @@
+name = "dj-morning"
+description = "The morning set — the DJ seat plays a folder from your library through mpv (bind it to a desk with `/project startup dj-morning --auto`)"
+
+[params.folder]
+default = "~/Music"
+help = "the folder mpv plays, shuffled and recursive — a share under /mnt works"
+
+[[step]]
+run = "/seat run dj Play the morning set from {{folder}}: mpv play-folder on it, then one line on what is on."

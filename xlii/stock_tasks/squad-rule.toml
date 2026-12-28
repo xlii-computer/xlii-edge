@@ -1,0 +1,14 @@
+name = "squad-rule"
+description = "Howie's squad: does a test agree with the document it cites? (params: node) — match, mismatch or absent"
+
+[params.node]
+required = true
+help = "one test node id whose source line cites a document"
+
+[[step]]
+run = "xlii buglog rule-source {{node}}"
+
+[[step]]
+ask = """You are reading for Howie, read-only. Above: one test's sentence and source line, the document the source line cites, and that document's text around the cited words.
+
+Answer with exactly one word first — match, mismatch, or absent — then quote both sentences: the test's claim and the document's. match: the document says what the test pins. mismatch: the document says something else (the shape itself is wrong). absent: the document does not say it either way. Do not edit the test. Do not propose a fix."""

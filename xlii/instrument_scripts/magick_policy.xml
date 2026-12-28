@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policymap [
+  <!ELEMENT policymap (policy)*>
+  <!ATTLIST policymap xmlns CDATA #FIXED "">
+  <!ELEMENT policy EMPTY>
+  <!ATTLIST policy xmlns CDATA #FIXED "" domain NMTOKEN #REQUIRED
+    name NMTOKEN #IMPLIED pattern CDATA #IMPLIED rights NMTOKEN #IMPLIED
+    stealth NMTOKEN #IMPLIED value CDATA #IMPLIED>
+]>
+<!--
+  The sketchbook's security policy (xlii/stock_plugins/magick.md, proposals/instruments.md P5.1):
+  the second wall behind the token checker in xlii/instrument_scripts/magick_draw.py.
+
+  magick_draw copies this file into a private config folder for each draw, with XLII_WORK below
+  replaced by the real path of that draw's own work folder (the named pictures copied in as
+  in1..in3, the one output), and runs ImageMagick 7 with MAGICK_CONFIGURE_PATH pointing there,
+  a throwaway HOME and the work folder as its cwd. ImageMagick reads every policy it finds and
+  the LAST policy that matches a request decides it, so the order below is the rule:
+  deny everything, then open only what a draw needs.
+
+  Read as shipped (XLII_WORK not replaced), it opens no folder at all.
+-->
+<policymap>
+  <!-- no external program: Ghostscript, curl, ffmpeg and the rest never start -->
+  <policy domain="delegate" rights="none" pattern="*"/>
+  <!-- no -process filter module -->
+  <policy domain="filter" rights="none" pattern="*"/>
+
+  <!-- coders: none, then the generators (read) and the four picture formats (read and write) -->
+  <policy domain="coder" rights="none" pattern="*"/>
+  <policy domain="coder" rights="read" pattern="{XC,CANVAS,GRADIENT,RADIAL-GRADIENT,PLASMA,PATTERN,LABEL,CAPTION}"/>
+  <policy domain="coder" rights="read|write" pattern="{PNG,JPEG,WEBP,GIF}"/>
+
+  <!-- paths: none, then only this draw's own work folder; never an @file, even there -->
+  <policy domain="path" rights="none" pattern="*"/>
+  <policy domain="path" rights="read|write" pattern="XLII_WORK/*"/>
+  <policy domain="path" rights="none" pattern="@*"/>
+
+  <!-- resources: magick_draw also passes the same limits as -limit flags -->
+  <policy domain="resource" name="memory" value="256MiB"/>
+  <policy domain="resource" name="map" value="512MiB"/>
+  <policy domain="resource" name="disk" value="1GiB"/>
+  <policy domain="resource" name="area" value="64MP"/>
+  <policy domain="resource" name="width" value="8192"/>
+  <policy domain="resource" name="height" value="8192"/>
+  <policy domain="resource" name="list-length" value="256"/>
+  <policy domain="resource" name="time" value="30"/>
+  <policy domain="resource" name="thread" value="2"/>
+  <policy domain="system" name="max-memory-request" value="256MiB"/>
+</policymap>

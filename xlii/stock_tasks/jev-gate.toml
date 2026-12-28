@@ -1,0 +1,37 @@
+name = "jev-gate"
+description = "Branch a task on a Jev verdict — NO writer in the loop. Jev decides go/wait/no from the state; the task routes to the matching arm (params: state required, question required)"
+
+[[step]]
+id = "decide"
+slash = "/plugin call jev.choose state='{{state}}' questions='{\"call\":{\"type\":\"choice\",\"instructions\":\"{{question}}\",\"criteria\":{\"go\":\"clearly yes, act now\",\"wait\":\"borderline, revisit later\",\"no\":\"clearly not\"}}}'"
+
+[step.route]
+answer = "call"
+min_confidence = 0.5
+
+[[step]]
+id = "go"
+run = "printf 'GO — Jev routed here (choice=go). Wire the go-path action into this step.\\n'"
+
+[[step]]
+id = "wait"
+run = "printf 'WAIT — Jev routed here (choice=wait). Borderline; revisit later.\\n'"
+
+[[step]]
+id = "no"
+run = "printf 'NO — Jev routed here (choice=no). Nothing to do.\\n'"
+
+[[edge]]
+from = "decide"
+when = { branch = "go" }
+to = "go"
+
+[[edge]]
+from = "decide"
+when = { branch = "wait" }
+to = "wait"
+
+[[edge]]
+from = "decide"
+when = { branch = "no" }
+to = "no"

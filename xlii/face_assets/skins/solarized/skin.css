@@ -1,0 +1,28 @@
+/* Solarized — Ethan Schoonover's Solarized, dark base: base03 ground, base1 text, the eight accents. */
+
+html[data-skin="pack:solarized"] {
+  color-scheme: dark;
+  --bg: #002b36;
+  --bg-raised: #073642;
+  --bg-input: #0a3d4a;
+  --fg: #93a1a1;
+  --fg-strong: #fdf6e3;
+  --fg-dim: #657b83;
+  --edge: #0f4a58;
+  --edge-btn: #2a6170;
+  --mojo: #d33682;
+  --code: #859900;
+  --warn: #b58900;
+  --error: #dc322f;
+  --mono: "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+  --font-ui: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: var(--mono);
+}
+
+html[data-skin="pack:solarized"] #input { caret-color: #d33682; }
+html[data-skin="pack:solarized"] #input:focus { border-color: #2a6170; }
+html[data-skin="pack:solarized"] ::selection { background: #d33682; color: #002b36; }
+html[data-skin="pack:solarized"] ::-webkit-scrollbar { width: 12px; }
+html[data-skin="pack:solarized"] ::-webkit-scrollbar-track { background: #002b36; }
+html[data-skin="pack:solarized"] ::-webkit-scrollbar-thumb { background: #0f4a58; border: 1px solid #2a6170; }
+html[data-skin="pack:solarized"] ::-webkit-scrollbar-thumb:hover { background: #2a6170; }

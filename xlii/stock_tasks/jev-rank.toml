@@ -1,0 +1,18 @@
+name = "jev-rank"
+description = "Rank items on one axis with a single batched Jev call — a calibrated score per item, no writer in the loop (params: items required, axis required, levels)"
+
+[params.items]
+required = true
+help = "the things to rank — JSON array (strings or objects) or a comma list"
+
+[params.axis]
+required = true
+help = "the dimension to score on, e.g. 'usefulness in a machine shop'"
+
+[params.levels]
+default = ""
+help = "optional ordered JSON array of level descriptions (the legend); empty = generic 1-10"
+
+[[step]]
+id = "rank"
+slash = "/plugin call jev.rank items='{{items}}' axis='{{axis}}' levels='{{levels}}'"
